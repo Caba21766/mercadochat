@@ -8,11 +8,22 @@ import os
 from django.urls import reverse_lazy
 from dotenv import load_dotenv  # type: ignore
 
+
+
+
 # =========================================================
 # Paths & .env
 # =========================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")  # lee /opt/vete/.env
+
+N8N_TURNO_WEBHOOK_URL = os.getenv("N8N_TURNO_WEBHOOK_URL", "")
+N8N_TURNO_WEBHOOK_TOKEN = os.getenv("N8N_TURNO_WEBHOOK_TOKEN", "")
+
+# n8n - WhatsApp (envío de contraseña)
+N8N_WHATSAPP_WEBHOOK_URL = os.getenv("N8N_WHATSAPP_WEBHOOK_URL", "")
+N8N_WHATSAPP_WEBHOOK_TOKEN = os.getenv("N8N_WHATSAPP_WEBHOOK_TOKEN", "")
+
 
 def csv_env(name: str, default: str = "") -> list[str]:
     raw = os.getenv(name, default)

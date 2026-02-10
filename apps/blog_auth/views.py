@@ -1,6 +1,10 @@
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+
+from .services_whatsapp import enviar_clave_por_whatsapp
 from django.views.generic import FormView, UpdateView, TemplateView
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth import get_user_model
@@ -23,23 +27,58 @@ class AnonymousRequiredMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-# -------------------- REGISTRO --------------------
+
+#---------------------------------------------------------
+from urllib.parse import urlencode
+from django.views.generic import FormView
+from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.contrib import messages
+
 class RegistrarseView(FormView):
     template_name = 'users/registrarse.html'
     form_class = RegistrarseForm
     success_url = reverse_lazy('index')
 
+    def get_initial(self):
+        initial = super().get_initial()
+        dni_q = (self.request.GET.get("dni_usuario") or self.request.GET.get("dni") or "").strip()
+        if dni_q:
+            initial["dni_usuario"] = dni_q
+        return initial
+
     def form_valid(self, form):
-        """
-        Tu RegistrarseForm.save() ya hace:
-        - username = dni_usuario
-        - guarda imagen si viene en request.FILES
-        - valida tamaños
-        Por eso, no hace falta reasignar campos acá.
-        """
-        form.save()  # guarda todo, incluyendo imagen
-        messages.success(self.request, "Tu cuenta ha sido creada exitosamente.")
+        user = form.save()
+
+        # ✅ guardar dni para usar en redirect
+        self.dni_creado = (form.cleaned_data.get("dni_usuario") or "").strip()
+
+        pwd = getattr(form, "generated_password", None)
+        if pwd:
+            tel = form.cleaned_data.get("tel1_usuario", "")
+            nombre = form.cleaned_data.get("first_name", "")
+            ok = enviar_clave_por_whatsapp(tel, pwd, dni=self.dni_creado, nombre=nombre)
+
+            if ok:
+                messages.success(self.request, "✅ Cuenta creada. Te enviamos la contraseña por WhatsApp.")
+            else:
+                messages.warning(self.request, "✅ Cuenta creada, pero no pudimos enviar WhatsApp (revisar n8n / token).")
+        else:
+            messages.success(self.request, "✅ Cuenta creada exitosamente.")
+
         return super().form_valid(form)
+
+    def get_success_url(self):
+        next_url = self.request.GET.get("next") or ""
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={self.request.get_host()}):
+            dni = getattr(self, "dni_creado", "")
+            if dni:
+                sep = "&" if "?" in next_url else "?"
+                return f"{next_url}{sep}{urlencode({'dni': dni})}"
+            return next_url
+        return str(self.success_url)
+#----------------------------------------------------
+
 
 
 # -------------------- LOGIN --------------------
@@ -147,7 +186,7 @@ def edit_usuario_admin(request, pk):
     return render(request, "users/editar_usuario.html", {"form": form, "usuario": usuario})
 
 
-
+#--------------------------------------------------------------------
 
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404

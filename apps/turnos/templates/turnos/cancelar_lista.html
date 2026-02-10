@@ -43,7 +43,7 @@
                 <th>Fecha</th>
                 <th>Hora</th>
                 <th>Motivo</th>
-                <th>Oficina</th>
+                <!--<th>Oficina</th>-->
                 <th class="text-end"></th>
               </tr>
             </thead>
@@ -53,7 +53,7 @@
                   <td>{{ t.fecha }}</td>
                   <td>{{ t.hora }}</td>
                   <td>{{ t.motivo.nombre }}</td>
-                  <td>{% if t.oficina %}{{ t.oficina.nombre }}{% else %}-{% endif %}</td>
+                  <!--<td>{% if t.oficina %}{{ t.oficina.nombre }}{% else %}-{% endif %}</td>-->
                   <td class="text-end">
                     <a class="btn btn-outline-danger btn-sm"
                        href="{% url 'turnos:cancelar_confirmar' t.id %}">
@@ -67,9 +67,9 @@
         </div>
       {% endif %}
 
-      <div class="text-end mt-3">
+      <!--<div class="text-end mt-3">
         <a href="{% url 'turnos:paso1_dni' %}" class="btn btn-primary">Reservar turno</a>
-      </div>
+      </div>-->
     </div>
   </div>
 </div>

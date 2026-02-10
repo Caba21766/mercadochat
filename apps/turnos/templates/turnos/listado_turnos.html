@@ -46,6 +46,7 @@
         <th>Hora</th>
         <th>Estado</th>
         <th>Importe</th>
+        <th>Nº Comprobante</th>
       </tr>
     </thead>
 
@@ -53,15 +54,13 @@
   {% for t in turnos %}
     <tr>
       <td class="fw-semibold">{{ t.dni }}</td>
-
       <td>{{ t.motivo.nombre }}</td>
-
       <td>{{ t.apellido }}</td>
       <td>{{ t.nombre }}</td>
       <td>{{ t.celular }}</td>
       <td>{{ t.fecha|date:"d/m/Y" }}</td>
       <td>{{ t.hora|time:"H:i" }}</td>
-
+      
       <td>
         <form method="post"
         action="{% url 'turnos:cambiar_estado' t.id %}"
@@ -87,11 +86,10 @@
           {% endif %}
         </form>
       </td>
-      
-
       <td class="fw-bold">
         $ {{ t.motivo.precio|default:0 }}
       </td>
+      <td>{{ t.mp_payment_id }}</td>
     </tr>
   {% empty %}
     <tr>

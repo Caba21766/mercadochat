@@ -18,12 +18,14 @@ urlpatterns = [
     path("pago/success/", views.mp_success, name="mp_success"),
     path("pago/failure/", views.mp_failure, name="mp_failure"),
     path("pago/pending/", views.mp_pending, name="mp_pending"),
+    path("pago/back/", views.mp_back, name="mp_back"),
 
     # Cancelación por DNI
     path("cancelar/", views.cancelar_wizard, name="cancelar"),
     path("cancelar/lista/", views.cancelar_lista, name="cancelar_lista"),
     path("cancelar/<uuid:turno_id>/", views.cancelar_confirmar, name="cancelar_confirmar"),
-
     path("listado/", views.listado_turnos, name="listado"),
     path("estado/<uuid:turno_id>/", views.cambiar_estado_turno, name="cambiar_estado"),
+    path("api/recordatorios/", views.api_recordatorios, name="api_recordatorios"),
+
 ]

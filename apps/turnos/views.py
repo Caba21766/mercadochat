@@ -4,7 +4,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
 from django.urls import reverse
-
 from .models import Motivo, Oficina, Turno
 from .forms import DniForm, MotivoForm, OficinaForm, FechaRangoForm
 
@@ -40,8 +39,7 @@ def cancelar_wizard(request):
     return redirect("turnos:cancelar_lista")
 
 
-
-# paso 1
+#-------------- paso 1----------------------------------------
 from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -52,6 +50,23 @@ User = get_user_model()
 
 def paso1_dni(request):
     wiz = _get_wizard(request)
+
+     # ✅ primero leer dni de la URL
+    dni_get = (request.GET.get("dni") or "").strip()
+
+    # ✅ entrar desde menú Turno → vacío
+    if request.method == "GET" and not dni_get:
+        wiz.pop("dni", None)
+        wiz.pop("user_id", None)
+        _set_wizard(request, wiz)
+
+
+    # ✅ volver desde registrarse → autocompletar
+    dni_get = (request.GET.get("dni") or "").strip()
+    if dni_get:
+        wiz["dni"] = "".join(ch for ch in str(dni_get) if ch.isdigit())
+        _set_wizard(request, wiz)
+
     cliente = None
     mostrar_datos = False
 
@@ -64,24 +79,27 @@ def paso1_dni(request):
             accion = request.POST.get("accion")  # aceptar / continuar
 
             if accion == "aceptar":
-                # ✅ ACÁ "encontrás el cliente"
+                # ✅ buscar cliente por dni_usuario o username
                 cliente = User.objects.filter(
                     Q(dni_usuario=str(dni)) | Q(username=str(dni))
                 ).first()
 
+                # ✅ si NO existe → mandar a registrarse llevando dni
                 if not cliente:
-                    params = urlencode({"dni": dni, "next": reverse("turnos:paso1_dni")})
+                    params = urlencode({
+                        "dni_usuario": dni,
+                        "next": reverse("turnos:paso1_dni"),
+                    })
                     return redirect(f"/users/registrarse/?{params}")
 
-                # ✅ ACÁ MISMO guardás quién es el titular del turno
+                # ✅ si existe → guardar en wizard y mostrar datos
                 wiz["dni"] = dni
-                wiz["user_id"] = cliente.id   # 👈 ESTE ES EL QUE TE FALTABA
+                wiz["user_id"] = cliente.id
                 _set_wizard(request, wiz)
 
                 mostrar_datos = True
 
             elif accion == "continuar":
-                # opcional: por si querés asegurarte que quede guardado
                 wiz["dni"] = dni
                 _set_wizard(request, wiz)
                 return redirect("turnos:paso2_motivo")
@@ -126,6 +144,7 @@ def paso2_motivo(request):
     return render(request, "turnos/paso2_motivo.html", {"form": form, "step": 2})
 
 
+# ✅  paso 3
 def paso3_oficina(request):
     wiz = _get_wizard(request)
     if not wiz.get("dni") or not wiz.get("motivo_id"):
@@ -153,6 +172,7 @@ def paso3_oficina(request):
     return render(request, "turnos/paso3_oficina.html", {"form": form, "step": 3})
 
 
+# ✅  paso 4
 def paso4_fecha(request):
     wiz = _get_wizard(request)
     if not wiz.get("dni") or not wiz.get("motivo_id"):
@@ -167,9 +187,11 @@ def paso4_fecha(request):
 
     # Turnos reservados en rango para marcar días con ocupación
     qs = Turno.objects.filter(
-        estado="RESERVADO",
-        fecha__range=(dias[0], dias[-1]),
+    estado="RESERVADO",
+    pagado=True,  # ✅ clave: solo turnos confirmados/pagados bloquean
+    fecha__range=(dias[0], dias[-1]),
     )
+
     if oficina:
         qs = qs.filter(oficina=oficina)
 
@@ -202,6 +224,7 @@ def paso4_fecha(request):
     })
 
 
+# ✅  paso 5
 def paso5_hora(request):
     wiz = _get_wizard(request)
     if not wiz.get("dni") or not wiz.get("motivo_id") or not wiz.get("fecha"):
@@ -210,7 +233,11 @@ def paso5_hora(request):
     oficina = Oficina.objects.filter(id=wiz.get("oficina_id")).first() if wiz.get("oficina_id") else None
     fecha = timezone.datetime.fromisoformat(wiz["fecha"]).date()
 
-    qs = Turno.objects.filter(estado="RESERVADO", fecha=fecha)
+    qs = Turno.objects.filter(
+    estado="RESERVADO",
+    pagado=True,   # ✅ clave
+    fecha=fecha
+    )
     if oficina:
         qs = qs.filter(oficina=oficina)
 
@@ -237,10 +264,12 @@ def paso5_hora(request):
         else:
             # validar disponible
             existe = Turno.objects.filter(
-                estado="RESERVADO",
-                fecha=fecha,
-                hora=hora,
-            )
+            estado="RESERVADO",
+            pagado=True,   # ✅ clave
+            fecha=fecha,
+            hora=hora,
+        )
+
             if oficina:
                 existe = existe.filter(oficina=oficina)
             if existe.exists():
@@ -258,7 +287,7 @@ def paso5_hora(request):
         "wiz": wiz,
     })
 
-
+# ✅  paso 6
 def paso6_confirmar(request):
     wiz = _get_wizard(request)
     if not wiz.get("dni") or not wiz.get("motivo_id") or not wiz.get("fecha") or not wiz.get("hora"):
@@ -284,6 +313,7 @@ def paso6_confirmar(request):
     })
 
 
+# ✅  Exitos
 def exito(request, turno_id):
     turno = get_object_or_404(Turno, id=turno_id)
     return render(request, "turnos/exito.html", {"turno": turno})
@@ -332,6 +362,10 @@ def cancelar_lista(request):
     })
 
 
+#---------------------------------------------------------------
+from django.db import transaction
+from .services_n8n import notificar_turno_cancelado
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def cancelar_confirmar(request, turno_id):
@@ -356,6 +390,9 @@ def cancelar_confirmar(request, turno_id):
             turno.save(update_fields=["estado", "actualizado_en"])
         else:
             turno.save(update_fields=["estado"])
+
+        # ✅ Notificar a n8n cuando la transacción se confirme
+        transaction.on_commit(lambda: notificar_turno_cancelado(turno, origen="usuario"))
 
         messages.success(request, "Turno cancelado correctamente.")
         return redirect("turnos:cancelar_lista")
@@ -446,39 +483,143 @@ def confirmar_turno(request):
     })
 
 
+#---------------------------------------------------------------------
+# -------------mp_success---------------------------------------------
+from django.conf import settings
+from django.utils import timezone
+from django.db import transaction
+from django.shortcuts import redirect, render, get_object_or_404
+from django.contrib import messages
+import mercadopago
+from .models import Turno
+from .services_n8n import notificar_turno_pagado
 
 def mp_success(request):
-    turno_id = request.GET.get("external_reference") or request.session.get("turno_mp_id")
-    if turno_id:
-        return redirect("turnos:exito", turno_id=turno_id)
-    return render(request, "turnos/mp_resultado.html", {"titulo": "Pago exitoso"})
+    payment_id = request.GET.get("payment_id") or request.GET.get("collection_id")
+    status_qs  = request.GET.get("status") or request.GET.get("collection_status")
+    turno_id   = request.GET.get("external_reference") or request.session.get("turno_mp_id")
 
+    if not payment_id:
+        return render(request, "turnos/mp_resultado.html", {
+            "titulo": "Pago recibido",
+            "ok": False,
+            "error": "No llegó payment_id desde Mercado Pago.",
+        })
+
+    if not getattr(settings, "MP_ACCESS_TOKEN", None):
+        messages.error(request, "Falta configurar MP_ACCESS_TOKEN en el servidor.")
+        return render(request, "turnos/mp_resultado.html", {"titulo": "Pago recibido", "ok": False})
+
+    sdk = mercadopago.SDK(settings.MP_ACCESS_TOKEN)
+
+    pago = sdk.payment().get(payment_id) or {}
+    resp = pago.get("response") or {}
+
+    mp_status = resp.get("status") or status_qs or ""
+
+    # ✅ si MP trae external_reference, lo usamos
+    turno_id_mp = resp.get("external_reference")
+    if turno_id_mp:
+        turno_id = turno_id_mp
+
+    if not turno_id:
+        return render(request, "turnos/mp_resultado.html", {
+            "titulo": "Pago recibido",
+            "ok": False,
+            "error": "No se pudo identificar el turno (external_reference / sesión).",
+            "status": mp_status,
+        })
+
+    turno = get_object_or_404(Turno, id=turno_id)
+
+    # ✅ SOLO si está aprobado, confirmo y aviso a n8n
+    if mp_status == "approved":
+        with transaction.atomic():
+            turno = Turno.objects.select_for_update().get(id=turno.id)
+
+            if not turno.pagado:
+                turno.pagado = True
+                turno.pagado_en = timezone.now()
+                turno.mp_payment_id = str(payment_id)
+                turno.mp_status = mp_status
+                turno.estado = "RESERVADO"
+                turno.save(update_fields=["pagado", "pagado_en", "mp_payment_id", "mp_status", "estado"])
+
+                transaction.on_commit(
+                    lambda t=turno, pid=payment_id, st=mp_status: notificar_turno_pagado(
+                        t, payment_id=pid, payment_status=st
+                    )
+                )
+
+        return redirect("turnos:exito", turno_id=turno.id)
+
+    # ❌ No aprobado: no reservar
+    # Opción A (recomendada si querés “no guardar nada”): borrar el turno pendiente
+    if not turno.pagado and turno.estado == "PENDIENTE":
+        turno.delete()
+    else:
+        # Opción B: marcar cancelado
+        Turno.objects.filter(id=turno.id, pagado=False).update(estado="CANCELADO", mp_status=mp_status)
+
+    return render(request, "turnos/mp_resultado.html", {
+        "titulo": "Pago no aprobado",
+        "ok": False,
+        "turno": turno,
+        "status": mp_status,
+        "payment_id": payment_id,
+    })
+
+
+
+#----------------- mp_failure-mp_pending---mp_checkout--------------------------
+# ----------------- MP: failure / pending / checkout -----------------
+import mercadopago
+from datetime import time
+
+from django.conf import settings
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
+
+from .models import Turno, Motivo, Oficina
+
+# Helpers tuyos:
+# from .utils import _get_wizard, _clear_wizard
+
+@require_GET
 def mp_failure(request):
     turno_id = request.GET.get("external_reference") or request.session.get("turno_mp_id")
+
     if turno_id:
-        # ✅ libero el horario cancelando el turno
-        Turno.objects.filter(id=turno_id).update(estado="CANCELADO")
-    return render(request, "turnos/mp_resultado.html", {"titulo": "Pago rechazado / cancelado"})
+        Turno.objects.filter(id=turno_id, pagado=False).update(estado="CANCELADO")
 
+    return render(request, "turnos/mp_resultado.html", {
+        "titulo": "Pago rechazado / cancelado"
+    })
+
+
+@require_GET
 def mp_pending(request):
-    return render(request, "turnos/mp_resultado.html", {"titulo": "Pago pendiente"})
+    turno_id = request.GET.get("external_reference") or request.session.get("turno_mp_id")
+
+    if turno_id:
+        Turno.objects.filter(id=turno_id, pagado=False).update(estado="PENDIENTE")
+
+    return render(request, "turnos/mp_resultado.html", {
+        "titulo": "Pago pendiente"
+    })
 
 
-
-
-
-
-
-import mercadopago
-from django.conf import settings
-from django.db import transaction
-from django.contrib import messages
-from django.shortcuts import redirect, get_object_or_404
-from django.urls import reverse
-from django.views.decorators.http import require_POST
-
-@require_POST
+@require_http_methods(["GET", "POST"])
 def mp_checkout(request):
+    # ✅ Si Mercado Pago vuelve acá con GET, NO romper
+    if request.method == "GET":
+        messages.info(request, "Volviste desde Mercado Pago. Podés intentar pagar nuevamente.")
+        return redirect("turnos:paso6_confirmar")
+
     wiz = _get_wizard(request)
     if not wiz.get("dni") or not wiz.get("motivo_id") or not wiz.get("fecha") or not wiz.get("hora"):
         messages.error(request, "Faltan datos del turno. Volvé y confirmá nuevamente.")
@@ -490,6 +631,7 @@ def mp_checkout(request):
 
     motivo = get_object_or_404(Motivo, id=wiz["motivo_id"])
     oficina = Oficina.objects.filter(id=wiz.get("oficina_id")).first() if wiz.get("oficina_id") else None
+
     fecha = timezone.datetime.fromisoformat(wiz["fecha"]).date()
     hh, mm = wiz["hora"].split(":")
     hora = time(int(hh), int(mm))
@@ -504,10 +646,19 @@ def mp_checkout(request):
         messages.error(request, "El precio quedó en $0. Revisá el campo precio del Motivo.")
         return redirect("turnos:paso6_confirmar")
 
-    # ✅ Reservo el slot (creo el turno) con lock para evitar que lo tomen al mismo tiempo
+    # ✅ Reusar turno pendiente de esta misma sesión (evita duplicar PENDIENTE)
+    turno = None
+    turno_id_sesion = request.session.get("turno_mp_id")
+    if turno_id_sesion:
+        turno = Turno.objects.filter(id=turno_id_sesion, pagado=False).first()
+        if turno and turno.estado == "CANCELADO":
+            turno = None
+
     with transaction.atomic():
+        # ✅ SOLO bloquea si ya existe un turno PAGADO en ese horario
         existe = Turno.objects.select_for_update().filter(
             estado="RESERVADO",
+            pagado=True,
             fecha=fecha,
             hora=hora,
         )
@@ -518,24 +669,34 @@ def mp_checkout(request):
             messages.error(request, "Ese horario se ocupó recién. Elegí otro.")
             return redirect("turnos:paso5_hora")
 
-        turno = Turno.objects.create(
-            dni=wiz["dni"],
-            motivo=motivo,
-            oficina=oficina,
-            fecha=fecha,
-            hora=hora,
-            estado="RESERVADO",
-        )
+        if turno:
+            # Actualiza el pendiente existente
+            Turno.objects.filter(id=turno.id).update(
+                dni=wiz["dni"],
+                motivo=motivo,
+                oficina=oficina,
+                fecha=fecha,
+                hora=hora,
+                estado="PENDIENTE",
+            )
+        else:
+            # Crea uno nuevo
+            turno = Turno.objects.create(
+                dni=wiz["dni"],
+                motivo=motivo,
+                oficina=oficina,
+                fecha=fecha,
+                hora=hora,
+                estado="PENDIENTE",
+            )
 
-    # guardo el turno en sesión por si MP no manda external_reference
     request.session["turno_mp_id"] = str(turno.id)
     request.session.modified = True
 
     sdk = mercadopago.SDK(settings.MP_ACCESS_TOKEN)
 
     success_url = request.build_absolute_uri(reverse("turnos:mp_success"))
-    failure_url = request.build_absolute_uri(reverse("turnos:mp_failure"))
-    pending_url = request.build_absolute_uri(reverse("turnos:mp_pending"))
+    back_url    = request.build_absolute_uri(reverse("turnos:mp_back"))
 
     preference_data = {
         "items": [{
@@ -547,8 +708,8 @@ def mp_checkout(request):
         "external_reference": str(turno.id),
         "back_urls": {
             "success": success_url,
-            "failure": failure_url,
-            "pending": pending_url,
+            "failure": back_url,   # ✅ acá
+            "pending": back_url,   # ✅ acá
         },
         "auto_return": "approved",
     }
@@ -560,9 +721,21 @@ def mp_checkout(request):
         messages.error(request, "Mercado Pago no devolvió init_point.")
         return redirect("turnos:paso6_confirmar")
 
-    # ✅ importante: ahora sí te manda a MP
-    _clear_wizard(request)
+    # ✅ CLAVE: NO limpiar wizard acá (si no, “Volver a la tienda” te rompe)
+    # _clear_wizard(request)
+
     return redirect(init_point)
+
+
+#-------mp_back-----------------------------------------
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.views.decorators.http import require_GET
+
+@require_GET
+def mp_back(request):
+    messages.info(request, "Volviste desde Mercado Pago. Podés intentar pagar nuevamente.")
+    return redirect("turnos:paso6_confirmar")
 
 
 #-----------Listado de Turnos --------------------------------------
@@ -660,3 +833,207 @@ def cambiar_estado_turno(request, turno_id):
 
     messages.success(request, f"Estado actualizado a {nuevo}.")
     return redirect(request.POST.get("next") or reverse("turnos:listado"))
+
+
+
+#------------- Recordatorio----------------------------------
+
+from django.http import JsonResponse
+from django.conf import settings
+from django.utils import timezone
+from datetime import timedelta
+from django.contrib.auth import get_user_model
+from django.db.models import Q
+from .models import Turno
+
+User = get_user_model()
+
+def api_recordatorios(request):
+    # Token simple para que no quede público
+    token = request.headers.get("X-Token") or request.GET.get("token")
+    if token != getattr(settings, "N8N_TURNO_WEBHOOK_TOKEN", ""):
+        return JsonResponse({"ok": False, "error": "unauthorized"}, status=401)
+
+    modo = (request.GET.get("modo") or "manana").lower()
+    now = timezone.localtime()
+
+    qs = Turno.objects.select_related("motivo", "oficina").filter(estado="RESERVADO")
+
+    if modo == "manana":
+        manana = now.date() + timedelta(days=1)
+        qs = qs.filter(fecha=manana).order_by("hora")
+
+    elif modo == "2h":
+        # ventana 2h a 3h (así no spameás)
+        desde = now + timedelta(hours=2)
+        hasta = now + timedelta(hours=3)
+
+        # Turno tiene fecha (date) + hora (time)
+        qs = qs.filter(
+            fecha__in=[desde.date(), hasta.date()]
+        )
+
+        # filtrado fino en python (simple y seguro)
+        turnos = []
+        for t in qs:
+            dt = timezone.make_aware(timezone.datetime.combine(t.fecha, t.hora))
+            if desde <= dt < hasta:
+                turnos.append(t)
+        qs = turnos
+
+    else:
+        return JsonResponse({"ok": False, "error": "modo invalido"}, status=400)
+
+    def get_tel(dni):
+        u = User.objects.filter(Q(dni_usuario=str(dni)) | Q(username=str(dni))).first()
+        return getattr(u, "tel1_usuario", "") if u else ""
+
+    items = []
+    for t in qs:
+        tel = get_tel(t.dni)
+        items.append({
+            "turno_id": str(t.pk),
+            "dni": t.dni,
+            "telefono": tel,
+            "motivo": t.motivo.nombre if t.motivo else "",
+            "oficina": t.oficina.nombre if t.oficina else "—",
+            "fecha": t.fecha.isoformat() if t.fecha else "",
+            "hora": t.hora.strftime("%H:%M") if t.hora else "",
+        })
+
+    return JsonResponse({"ok": True, "items": items})
+
+
+
+from datetime import timedelta
+import re
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+from django.conf import settings
+from django.utils import timezone
+from django.contrib.auth import get_user_model
+from django.db.models import OuterRef, Subquery, Value, CharField, Q
+from django.db.models.functions import Coalesce
+from .models import Turno
+
+def _normalize_phone_ar(raw: str) -> str:
+    """
+    Devuelve telefono para WhatsApp en formato 549XXXXXXXXXX (Argentina).
+    Acepta cosas tipo: +54 9 3644-xxxxxx, 03644..., 3644..., etc.
+    """
+    digits = re.sub(r"\D+", "", str(raw or ""))
+    if not digits:
+        return ""
+
+    # saco 0 inicial si viene como 03644...
+    if digits.startswith("0"):
+        digits = digits[1:]
+
+    # si ya viene 549...
+    if digits.startswith("549"):
+        return digits
+
+    # si viene 54...
+    if digits.startswith("54"):
+        # agrego 9 para whatsapp si falta
+        if not digits.startswith("549"):
+            return "549" + digits[2:]
+        return digits
+
+    # si viene directo como 3644...
+    return "549" + digits
+
+
+@require_GET
+def api_recordatorios(request):
+    # ---- seguridad por token
+    token_req = request.headers.get("X-Token") or request.META.get("HTTP_X_TOKEN")
+    token_ok = getattr(settings, "N8N_TURNO_WEBHOOK_TOKEN", "")  # el que ya usás
+
+    if token_ok and token_req != token_ok:
+        return JsonResponse({"ok": False, "error": "unauthorized"}, status=401)
+
+    modo = (request.GET.get("modo") or "manana").lower().strip()
+    hoy = timezone.localdate()
+
+    # ---- definir fecha objetivo
+    if modo == "manana":
+        target = hoy + timedelta(days=1)
+        desde = hasta = target
+
+    elif modo == "hoy":
+        desde = hasta = hoy
+
+    elif modo == "fecha":
+        # ej: ?modo=fecha&fecha=2026-02-05
+        fecha_str = request.GET.get("fecha")
+        if not fecha_str:
+            return JsonResponse({"ok": False, "error": "falta fecha=YYYY-MM-DD"}, status=400)
+        try:
+            target = timezone.datetime.fromisoformat(fecha_str).date()
+        except Exception:
+            return JsonResponse({"ok": False, "error": "fecha inválida"}, status=400)
+        desde = hasta = target
+
+    elif modo == "rango":
+        # ej: ?modo=rango&desde=2026-02-01&hasta=2026-02-07
+        d1 = request.GET.get("desde")
+        d2 = request.GET.get("hasta")
+        if not d1 or not d2:
+            return JsonResponse({"ok": False, "error": "falta desde/hasta"}, status=400)
+        try:
+            desde = timezone.datetime.fromisoformat(d1).date()
+            hasta = timezone.datetime.fromisoformat(d2).date()
+        except Exception:
+            return JsonResponse({"ok": False, "error": "desde/hasta inválidos"}, status=400)
+
+    else:
+        return JsonResponse({"ok": False, "error": "modo inválido"}, status=400)
+
+    # ---- buscar turnos
+    qs = (
+        Turno.objects
+        .filter(estado="RESERVADO", fecha__range=(desde, hasta))
+        .select_related("motivo", "oficina")
+        .order_by("fecha", "hora")
+    )
+
+    # si querés SOLO PAGADOS, descomentá:
+    # qs = qs.filter(pagado=True)
+
+    # ---- traer teléfono del usuario por dni (dni_usuario o username)
+    User = get_user_model()
+    uqs = User.objects.filter(Q(dni_usuario=OuterRef("dni")) | Q(username=OuterRef("dni")))
+
+    qs = qs.annotate(
+        tel=Coalesce(Subquery(uqs.values("tel1_usuario")[:1]), Value("", output_field=CharField())),
+        nombre=Coalesce(Subquery(uqs.values("first_name")[:1]), Value("", output_field=CharField())),
+        apellido=Coalesce(Subquery(uqs.values("last_name")[:1]), Value("", output_field=CharField())),
+    )
+
+    items = []
+    for t in qs:
+        tel = _normalize_phone_ar(getattr(t, "tel", ""))
+        if not tel:
+            continue
+
+        items.append({
+            "turno_id": str(t.id),
+            "dni": getattr(t, "dni", ""),
+            "telefono": tel,
+            "cliente": (f"{getattr(t, 'apellido', '')} {getattr(t, 'nombre', '')}".strip() or "-"),
+            "motivo": t.motivo.nombre if t.motivo else "",
+            "oficina": t.oficina.nombre if t.oficina else "—",
+            "fecha": t.fecha.isoformat() if t.fecha else "",
+            "hora": t.hora.strftime("%H:%M") if t.hora else "",
+        })
+
+    return JsonResponse({
+        "ok": True,
+        "modo": modo,
+        "desde": str(desde),
+        "hasta": str(hasta),
+        "count": len(items),
+        "items": items,
+    })
+
