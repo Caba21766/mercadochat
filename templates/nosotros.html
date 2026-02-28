@@ -2,71 +2,496 @@
 {% load static %}
 
 {% block navegacion %}
-{% include 'navegacion.html' %}
+  {% include 'navegacion.html' %}
 {% endblock %}
 
 {% block contenido %}
-<div class="container-fluid bg-light py-4">
-  <div class="row mx-auto" style="max-width: 1500px;">
-    
-    <!-- Artículo principal -->
-    <article class="col-lg-8 col-md-7 col-sm-12 mb-4">
-      <h1 class="mb-3" style="font-family: 'Bookman Old Style'; font-size: 32px; color: rgb(47, 47, 61);">
-        Un poco de Historia
-      </h1>
-      <h2 class="mb-3">Salud Animal</h2>
-      <div class="d-flex gap-3">
-          <!-- Imagen -->
-          <img src="{% static 'img/Salud2.png' %}" alt="Imagen 1" class="img-fluid" style="width: 120px; height: 150px;">
-          <!-- Texto -->
-          <p>
-              Veterinaria "Salud Animal" esta desde 2023 . La Polleria es del Sr Simek Osiris German...
-              La Innovación, crecimiento con de nuestro Trabajo es para generar
-              un desarrollo sustentable hacia ofertas de soluciones en Alimentos le permite a nuestro clientes optimizar el vínculo con las demandas, ya sea con el desarrollo familiar,
-              un complejo sistema de trabajo y gestión diario.
-              Nuestro objetivo es que se pueda concentrar en el core de los negocios y nosotros resolvamos los aspectos técnicos para que el mismo funcione de la mejor forma posible.
-          </p>
+
+
+<style>
+  :root{
+    --bg:#0b0b10; --bg2:#07070b;
+    --text:#e9e9f1; --muted:#b6b6c6;
+    --accent:#e50914; --line:rgba(255,255,255,.10);
+    --shadow:0 18px 60px rgba(0,0,0,.55);
+  }
+
+  .net-wrap{
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(229,9,20,.25), transparent 55%),
+      radial-gradient(1000px 500px at 90% 0%, rgba(90,70,255,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .net-hero{
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.78) 100%),
+      url("{% static 'img/mercadochat12.png' %}");
+    background-size: cover;
+    background-position: center;
+  }
+  .net-hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(900px 420px at 30% 20%, rgba(229,9,20,.25), transparent 60%);
+    pointer-events:none;
+  }
+  .net-hero-inner{
+    position: relative;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 48px 18px;
+  }
+  .net-chip{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(229,9,20,.35);
+    background: rgba(229,9,20,.12);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .net-chip .dot{
+    width:8px; height:8px; border-radius:999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(229,9,20,.18);
+  }
+  .net-title{
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(28px, 3.4vw, 54px);
+    margin: 0;
+  }
+  .net-subtitle{
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: clamp(14px, 1.2vw, 18px);
+    max-width: 860px;
+  }
+
+  .net-shell{
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px 18px 52px;
+  }
+
+  .net-card{
+    background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.03) 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    backdrop-filter: blur(8px);
+  }
+
+  .net-section-title{
+    font-size: 18px;
+    font-weight: 900;
+    margin: 0 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .net-section-title::before{
+    content:"";
+    width: 10px; height: 22px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .net-text{ color: var(--muted); line-height: 1.65; margin: 0; font-size: 15px; }
+  .net-divider{ height:1px; background: var(--line); margin: 18px 0; }
+
+  /* Posters */
+  .poster{
+    width: 120px; height: 170px; object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 16px 50px rgba(0,0,0,.55);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .poster:hover{ transform: scale(1.05); border-color: rgba(229,9,20,.40); box-shadow: 0 20px 70px rgba(0,0,0,.70); }
+
+  /* Botones Netflix */
+  .btn-net{
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,.12);
+    transition: transform .15s ease, filter .15s ease, background .15s ease;
+  }
+  .btn-net-primary{ background: var(--accent); color:#fff; border-color: rgba(229,9,20,.45); }
+  .btn-net-primary:hover{ filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-net-ghost{ background: rgba(255,255,255,.08); color:#fff; }
+  .btn-net-ghost:hover{ background: rgba(255,255,255,.12); transform: translateY(-1px); }
+
+  /* Aside */
+  .net-aside{
+    background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.03) 100%);
+    border: 1px solid rgba(229,9,20,.22);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+    position: sticky;
+    top: 16px;
+  }
+  .net-mini{
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  }
+  .net-info p{ margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  .net-info strong{ color: var(--text); }
+
+  .ratio{
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 40px rgba(0,0,0,.45);
+  }
+
+  /* ===== Carrusel Netflix + FADE a los costados ===== */
+  .row-title{
+    display:flex; align-items:end; justify-content:space-between;
+    gap: 12px;
+    margin: 26px 0 10px;
+  }
+  .row-title h3{ margin:0; font-weight: 900; font-size: 18px; }
+  .row-actions{ display:flex; gap:8px; }
+  .arrow-btn{
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: transform .15s ease, background .15s ease;
+    user-select: none;
+  }
+  .arrow-btn:hover{ background: rgba(255,255,255,.12); transform: translateY(-1px); }
+
+  .net-row-wrap{ position: relative; }
+  .net-row-wrap::before,
+  .net-row-wrap::after{
+    content:"";
+    position:absolute;
+    top:0; bottom:0;
+    width: 72px;
+    pointer-events:none;
+    z-index: 2;
+  }
+  .net-row-wrap::before{
+    left:0;
+    background: linear-gradient(90deg, rgba(11,11,16,1) 0%, rgba(11,11,16,0) 100%);
+  }
+  .net-row-wrap::after{
+    right:0;
+    background: linear-gradient(270deg, rgba(11,11,16,1) 0%, rgba(11,11,16,0) 100%);
+  }
+
+  .net-row{
+    display:flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 2px 8px 12px;
+  }
+  .net-row::-webkit-scrollbar{ height: 10px; }
+  .net-row::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.12); border-radius: 999px; }
+  .net-row::-webkit-scrollbar-track{ background: rgba(255,255,255,.04); border-radius: 999px; }
+
+  .net-item{ scroll-snap-align: start; min-width: 210px; max-width: 210px; }
+
+  .net-tile-btn{
+    width:100%;
+    border:0;
+    padding:0;
+    text-align:left;
+    background: transparent;
+  }
+
+  .net-tile{
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(255,255,255,.05);
+    overflow: hidden;
+    box-shadow: 0 16px 50px rgba(0,0,0,.45);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .net-tile:hover{
+    transform: scale(1.04);
+    border-color: rgba(229,9,20,.35);
+    box-shadow: 0 22px 70px rgba(0,0,0,.65);
+  }
+  .net-tile img{ width:100%; height: 135px; object-fit: cover; display:block; }
+  .net-tile-body{ padding: 12px; }
+  .net-tile-title{ margin:0 0 6px; font-weight: 900; font-size: 14px; }
+  .net-tile-desc{ margin:0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+  .reveal{ opacity: 0; transform: translateY(12px); transition: opacity .55s ease, transform .55s ease; }
+  .reveal.show{ opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 576px){
+    .net-card{ padding: 16px; }
+    .poster{ width: 96px; height: 140px; }
+    .net-aside{ position: static; }
+    .net-item{ min-width: 170px; max-width: 170px; }
+    .net-tile img{ height: 115px; }
+    .net-row-wrap::before, .net-row-wrap::after{ width: 52px; }
+  }
+</style>
+
+<div class="net-wrap">
+
+  <!-- HERO -->
+  <section class="net-hero">
+    <div class="net-hero-inner reveal">
+      <div class="net-chip"><span class="dot"></span> Historia • Mercado Chat</div>
+      <h1 class="net-title">Un poco de Historia</h1>
+      <p class="net-subtitle">
+        Ventas Online “Mercado Chat” — innovación, crecimiento y soluciones para nuestros clientes.
+      </p>
+
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <a href="#historia" class="btn btn-net btn-net-primary">▶ Ver más</a>
       </div>
-      <hr>
-      <div class="d-flex gap-3">
-        <!-- Texto -->
-        <p>
-            Veterinaria"Salud Animal" en Tres Isletas Chaco nace en el año 2003 con la propuesta de generar economía en la canasta familiar de nuestros comerciantes hacia los clientes...
-            La Innovación, crecimiento con de nuestro estudio es para generar
-        </p>
-        
+  </section>
+
+  <div class="net-shell">
+    <div class="row g-4">
+
+      <!-- MAIN -->
+      <article class="col-lg-8 col-md-7 col-sm-12">
+        <div id="historia" class="net-card reveal">
+          <div class="net-section-title">Mercado Chat</div>
+
+          <div class="d-flex gap-3 align-items-start flex-wrap">
+            <img src="{% static 'img/mercadochat5.png' %}" alt="Imagen 1" class="poster">
+            <p class="net-text">
+              Ventas Online "Mercado Chat" esta desde 1996...
+            </p>
+          </div>
+
+          <div class="net-divider"></div>
+
+          <div class="d-flex gap-3 align-items-start flex-wrap">
+            <img src="{% static 'img/mercadochat5.png' %}" alt="Imagen 2" class="poster">
+            <p class="net-text">
+              Ventas Online "Mercado Chat" en Tres Isletas Chaco nace en el año 1996...
+            </p>
+          </div>
+        </div>
+
+
+
+        <!-- FILA NETFLIX (Carrusel desde Admin) -->
+        <div class="row-title reveal">
+          <h3>Continuar viendo</h3>
+          <div class="row-actions">
+            <button class="arrow-btn" type="button" data-row="row1" data-dir="-1">‹</button>
+            <button class="arrow-btn" type="button" data-row="row1" data-dir="1">›</button>
+          </div>
+        </div>
+
+        <div class="net-row-wrap reveal">
+          <div id="row1" class="net-row">
+            {% if carrusel_items %}
+              {% for c in carrusel_items %}
+                <div class="net-item">
+                  <button
+                    type="button"
+                    class="net-tile-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#netModal"
+                    data-title="{{ c.titulo|default:'Item' }}"
+                    data-desc="{{ c.descripcion|default:'' }}"
+                    data-img="{% if c.imagen %}{{ c.imagen.url }}{% else %}{% static 'img/mercadochat2.png' %}{% endif %}"
+                  >
+                    <div class="net-tile">
+                      <img
+                        src="{% if c.imagen %}{{ c.imagen.url }}{% else %}{% static 'img/mercadochat5.png' %}{% endif %}"
+                        alt="{{ c.titulo|default:'Item' }}"
+                      >
+                      <div class="net-tile-body">
+                        <p class="net-tile-title">{{ c.titulo }}</p>
+                        <p class="net-tile-desc">{{ c.descripcion|default:''|truncatechars:55 }}</p>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="net-item">
+                <button type="button" class="net-tile-btn"
+                  data-bs-toggle="modal" data-bs-target="#netModal"
+                  data-title="Carrusel vacío"
+                  data-desc="Cargalo desde el Admin"
+                  data-img="{% static 'img/mercadochat5.png' %}">
+                  <div class="net-tile">
+                    <img src="{% static 'img/mercadochat5.png' %}" alt="Carrusel vacío">
+                    <div class="net-tile-body">
+                      <p class="net-tile-title">Carrusel vacío</p>
+                      <p class="net-tile-desc">Cargalo desde el Admin</p>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+<!-- FIN FILA NETFLIX (Carrusel desde Admin) -->
+
+
+        {% if user.is_staff %}
+          <div class="d-flex gap-2 mt-3 flex-wrap reveal">
+            <a href="/admin/CarritoApp/carruselitem/" class="btn btn-net btn-net-ghost" target="_blank">
+              ⚙ Administrar carrusel
+            </a>
+            <a href="/admin/CarritoApp/carruselitem/add/" class="btn btn-net btn-net-primary" target="_blank">
+              ➕ Agregar item
+            </a>
+          </div>
+        {% endif %}
+      </article>
+
+      <!-- ASIDE -->
+      <aside class="col-lg-4 col-md-5 col-sm-12">
+        <div class="net-aside reveal">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{% static 'img/mercadochat5.png' %}" alt="Tres Isletas" class="net-mini">
+            <div>
+              <div style="font-weight: 900; font-size: 18px;">Estamos en:</div>
+              <div style="color: var(--muted); font-size: 13px;">Tres Isletas • Chaco</div>
+            </div>
+          </div>
+
+          <div class="net-info">
+            <p><strong>Cuil:</strong> 20-21766817-5</p>
+            <p><strong>Domicilio:</strong> Brasil 237, Tres Isletas, Chaco</p>
+            <p><strong>Celular:</strong> +54 9 3644-376502</p>
+          </div>
+
+          <div class="mt-3 ratio ratio-16x9">
+            <iframe
+              src="https://www.google.com/maps?q=Salud%20Animal%20Tres%20Isletas%20Chaco&output=embed"
+              style="border:0;"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+
+          <div class="d-grid gap-2 mt-3">
+            <a class="btn btn-net btn-net-primary" href="https://wa.me/5493794189031" target="_blank">WhatsApp</a>
+            <a class="btn btn-net btn-net-ghost" href="#row1">Ver carrusel</a>
+          </div>
+        </div>
+      </aside>
+
     </div>
-  </article>
-  
+  </div>
 
-    <!-- Aside con detalles y mapa -->
-    <aside class="col-lg-4 col-md-5 col-sm-12 bg-warning p-4 rounded">
-      <h2 class="mb-3 text-dark">Estamos en:</h2>
-      <img src="{% static 'img/Salud1.png' %}" alt="Tres Isletas" style="width: 30%; height: auto;" class="img-fluid mb-3">
+</div>
 
-      <p><strong>Cuil:</strong> 20-XXXXXXXX-X</p>
-      <p><strong>Domicilio:</strong> Alberdi S/N, Tres Isletas, Chaco</p>
-      <p><strong>Celular:</strong> +54 9 3794-189031</p>
-
-      <!-- Mapa responsivo -->
-      <!-- Mapa responsivo -->
-      <div class="mt-4 ratio ratio-16x9">
-        <iframe
-          src="https://www.google.com/maps?q=Salud%20Animal%20Tres%20Isletas%20Chaco&output=embed"
-          style="border:0;"
-          allowfullscreen
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
+<!-- ===== MODAL Bootstrap (detalle) ===== -->
+<div class="modal fade" id="netModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="background:#0f0f16; color: var(--text); border:1px solid var(--line); border-radius:18px;">
+      <div class="modal-header" style="border-bottom:1px solid var(--line);">
+        <h5 class="modal-title" id="netModalTitle" style="font-weight:900;">Detalle</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
-    </aside>
-    
+      <div class="modal-body">
+        <div class="row g-3 align-items-start">
+          <div class="col-md-5">
+            <img id="netModalImg" src="" alt="Imagen" class="img-fluid"
+                 style="border-radius:16px; border:1px solid var(--line); box-shadow: 0 18px 60px rgba(0,0,0,.55);">
+          </div>
+          <div class="col-md-7">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <h3 class="m-0" id="netModalHeading" style="font-weight:900;"></h3>
+              <span id="netModalPrice" style="display:none;"></span>
+            </div>
+
+            <p id="netModalDesc" class="mt-3" style="color: var(--muted); line-height:1.6;"></p>
+
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button type="button" class="btn btn-net btn-net-ghost" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="border-top:1px solid var(--line);">
+        <small style="color: var(--muted);">Tip: este modal se llena automáticamente al tocar una card.</small>
+      </div>
+    </div>
   </div>
 </div>
+
+<script>
+  // Flechas del carrusel (scroll horizontal)
+  (function(){
+    const buttons = document.querySelectorAll('.arrow-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rowId = btn.getAttribute('data-row');
+        const dir = parseInt(btn.getAttribute('data-dir') || '1', 10);
+        const row = document.getElementById(rowId);
+        if(!row) return;
+        const amount = Math.round(row.clientWidth * 0.85) * dir;
+        row.scrollBy({ left: amount, behavior: 'smooth' });
+      });
+    });
+  })();
+
+  // Reveal anim
+  (function(){
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add('show');
+      });
+    }, { threshold: 0.12 });
+    els.forEach(el=>io.observe(el));
+  })();
+
+  // Modal: cargar datos desde la card
+  (function(){
+    const modalEl = document.getElementById('netModal');
+    if(!modalEl) return;
+
+    modalEl.addEventListener('show.bs.modal', function (event) {
+      const btn = event.relatedTarget;
+      if(!btn) return;
+
+      const title = btn.getAttribute('data-title') || 'Detalle';
+      const desc  = btn.getAttribute('data-desc') || '';
+      const img   = btn.getAttribute('data-img') || '';
+
+      document.getElementById('netModalTitle').textContent = title;
+      document.getElementById('netModalHeading').textContent = title;
+      document.getElementById('netModalDesc').textContent = desc;
+
+      const imgEl = document.getElementById('netModalImg');
+      imgEl.src = img;
+    });
+  })();
+</script>
+
 {% endblock %}
 
 {% block footer %}
-{% include 'footer.html' %}
+  {% include 'footer.html' %}
 {% endblock %}
-

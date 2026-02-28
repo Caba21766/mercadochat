@@ -3,8 +3,9 @@ from . import views
 from apps.CarritoApp.views import imprimir_caja, obtener_stock
 from .views import vista_resumen_factura
 from .views import pago_exitoso, pago_fallo, pago_pendiente
-from . import views as vm   
+from . import views as vm 
 
+from .views import historia  
 
 # Importa las vistas correctas
 
@@ -145,7 +146,7 @@ urlpatterns = [
     
     path('', views.vista_productos, name='inicio'),
 
-
+    path("nosotros/", historia, name="nosotros"),
 
 
 

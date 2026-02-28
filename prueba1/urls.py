@@ -25,10 +25,10 @@ urlpatterns = [
     path('', include("apps.CarritoApp.urls")),
 
     path('users/', include('apps.blog_auth.urls')),
-    #path('formulario/', views.contacto_view, name='formulario'),
+    
     path('gracias/', views.gracias_view, name='gracias'),
     path('nosotros/', views.nosotros_view, name='nosotros'),
-    #path('curriculom/', views.curriculom_view, name='curriculom'),
+    
     
     path('opiniones/', include('apps.opiniones.urls')),
     path('modulo1/', include('apps.modulo1.urls')),  # Ruta principal
@@ -42,6 +42,8 @@ urlpatterns = [
 
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("robots.txt", views.robots_txt, name="robots_txt"),
+
+    
    
 ]
 if settings.DEBUG:

@@ -5,9 +5,14 @@ Docs: https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from pathlib import Path
+import os
+
 from django.urls import reverse_lazy
 from dotenv import load_dotenv  # type: ignore
 
+from django.urls import reverse_lazy
+from dotenv import load_dotenv  # type: ignore
 
 
 
@@ -190,16 +195,23 @@ USE_TZ = True
 # =========================================================
 # Static & Media (Nginx sirve estos paths)
 # =========================================================
+# =========================================================
+# Static & Media
+# =========================================================
 STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
 
 _static_dir = BASE_DIR / "static"
 STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
 
-STATIC_ROOT = Path("/var/www/sitioscom/static")
-MEDIA_ROOT = Path("/var/www/sitioscom/media")
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+if DEBUG:
+    # ✅ Desarrollo (Windows / runserver)
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    MEDIA_ROOT = BASE_DIR / "media"
+else:
+    # ✅ Producción (Nginx)
+    STATIC_ROOT = Path("/var/www/sitioscom/static")
+    MEDIA_ROOT = Path("/var/www/sitioscom/media")
 
 # =========================================================
 # Seguridad para producción (activar con HTTPS)

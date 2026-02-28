@@ -1,27 +1,31 @@
- 
 {% load static %} 
-{% static 'img/Salud3.png' as DEFAULT_AVATAR %}
+{% static 'img/mercadochat1.png' as DEFAULT_AVATAR %}
+{% load permisos_tags %}
+<!DOCTYPE html>
+<html lang="es-ar">
+{% load static %}
+{% load static %}
+{% load static %}
 {% load permisos_tags %}
 <!DOCTYPE html>
 <html lang="es-ar">
 
-{% load static %}
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}MercadoChat | Ventas Online{% endblock %}</title>
+  <meta name="description" content="{% block descripcion %}Ventas en línea: buscá tu producto y pedí cotización.{% endblock %}">
+  <meta name="theme-color" content="#0b0f14">
 
-  <title>{% block titulo %}Salud Animal | Atención veterinaria y turnos{% endblock %}</title>
-  <meta name="description" content="{% block descripcion %}Salud Animal: turnos y atención veterinaria. Consultas, vacunación y cuidados para tu mascota.{% endblock %}">
-
-  <!-- ✅ FAVICON (para que Google muestre el dibujito) -->
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="/favicon-48.png" sizes="48x48">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- ✅ FAVICON -->
+  <link rel="icon" href="{% static 'favicon/favicon.ico' %}?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="{% static 'favicon/favicon-48.png' %}?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}?v=2">
 
   <!-- Tu CSS -->
   <link rel="stylesheet" href="{% static 'css/stile.css' %}">
 
-  <!-- ✅ Bootstrap Icons (tu link actual NO es el mejor, poné este) -->
+  <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   <!-- Bootstrap CSS -->
@@ -35,12 +39,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@100&display=swap" rel="stylesheet">
 </head>
 
-<!-- Botón flotante de WhatsApp -->
-<a href="https://wa.me/5493644376502" class="whatsapp-float animated" target="_blank">
-    <img src="{% static 'img/what.png' %}" alt="WhatsApp">
-</a>
+
 
 <style>
+  .dropdown-arialblack .dropdown-item{
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900; /* ultra negrita */
+  }
     .fuente-animal {
         font-family: 'Lobster', cursive;
         font-size: 22px;
@@ -148,210 +153,179 @@
 }
 </style>
 
+    <!-- Botón flotante de WhatsApp -->
+    <a href="https://wa.me/549364379957" class="whatsapp-float animated" target="_blank">
+        <img src="{% static 'img/what.png' %}" alt="WhatsApp">
+    </a>
+
+
+<!--------------------- Body -------------------------------------->
 <body>
-    <!--<button id="btn-mensaje-flotante"
-                class="btn mensaje-float-up"
-                type="button" aria-label="Enviar mensaje"
-                data-bs-toggle="modal" data-bs-target="#modalMensaje"
-                style="background:transparent; border:none; padding:0;">
-        <img src="{% static 'img/Tina1.png' %}"
-            alt="Pedir aqui..."
-            style="width:50px;height:50px;border-radius:50%;object-fit:cover;">
-        <small class="mensaje-caption">Pedir aqui...</small>
-    </button>-->
 
-    <!-- Barra de navegación -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" style="padding-top: 1px; padding-bottom: 1px;">
+  <!-- Barra de navegación -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark" style="padding-top:1px; padding-bottom:1px;">
+    <div class="container">
 
-        <div class="container">
-            <!-- Logo -->
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'index' %}" style="color: white;">
-                <img src="{% static 'img/Salud4.png' %}" alt="Logo"
-                     style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
-                <span class="fuente-animal" style="font-size: 1.2rem; font-weight: bold;">Salud Animal</span>
+      <!-- Logo -->
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'index' %}" style="color:white;">
+        <img src="{% static 'img/mercadochat.png' %}" alt="Logo"
+             style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+        <span class="fuente-animal" style="font-size:1.2rem; font-weight:bold;">MercadoChat</span>
+      </a>
+
+      <!-- Botón hamburguesa -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+              aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Contenido del menú -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+
+        <!-- IZQUIERDA -->
+        <ul class="navbar-nav me-auto">
+
+          {% if request.user.is_authenticated and request.user.username != "invitado_whatsapp" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="misComprasDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false"
+               style="font-family:'Verdana', sans-serif; color:#e29494;">
+              Mis Compras
             </a>
 
-            <!-- Botón hamburguesa (se debe poner aquí) -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <!-- Contenido del menú -->
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        {% if request.user.is_authenticated and request.user.username != "invitado_whatsapp" %}    
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" style="font-family: 'Verdana', sans-serif; color: #e29494;">
-                            Mis Compras
-                            </a>
+            <ul class="dropdown-menu" aria-labelledby="misComprasDropdown">
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:mis_facturas' %}">Mis Compras</a></li>
+              <li><a class="dropdown-item" href="{% url 'libros:listar_ctacorriente' %}">Cuenta Corriente</a></li>
+              <li><a class="dropdown-item" href="{% url 'mascota:lista_mascotas' %}">Mi Familia</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:mis_mensajes' %}">Mensajes</a></li>
+              <li><a class="dropdown-item" href="{% url 'turnos:cancelar_lista' %}">Mis turnos</a></li>
+            </ul>
+          </li>
+          {% endif %}
 
-                            <ul class="dropdown-menu" aria-labelledby="colaboradorDropdown">
-                                <li><a class="dropdown-item" href="{% url 'CarritoApp:mis_facturas' %}">Mis Compras</a></li>
-                                <li><a class="dropdown-item" href="{% url 'libros:listar_ctacorriente' %}">Cuenta Corriente</a></li>
-                                
-                                <li><a class="dropdown-item" href="{% url 'mascota:lista_mascotas' %}">Mi Familia</a></li>
-                                
-                                <li>
-                                <a class="dropdown-item" href="{% url 'CarritoApp:mis_mensajes' %}">Mensajes</a>
-                                </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'nosotros' %}" style="font-weight:bold; color:#75bb93;">
+              Mercado Chat
+            </a>
+          </li>
 
-                                <li>
-                                <a class="dropdown-item" href="{% url 'turnos:cancelar_lista' %}">Mis turnos</a>
-                                </li>
+          {% if user.is_staff %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="productosDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false"
+               style="color:#9c86d1; font-weight:bold;">
+              Productos
+            </a>
 
-                            </ul>
-                        </li>
-                        {% endif %}
-                    </li>
+            <ul class="dropdown-menu" aria-labelledby="productosDropdown">
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:tipo_pago_list' %}" style="color:#0d3b66; font-weight:bold;">Tipo Pago Carrito Online</a></li>
+              <li><a class="dropdown-item" href="{% url 'modulo1:agregar_metodo_pago' %}" style="color:#2e7d32; font-weight:bold;">Modo de Pago Factura</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:agregar_provedor' %}">Proveedores</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:agregar_categoria' %}">Categoría</a></li>
+              <li><a class="dropdown-item fw-bold" href="{% url 'CarritoApp:agregar_producto' %}">Agregar y Editar Producto</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:planilla_compra' %}">Planilla de Compra</a></li>
+            </ul>
+          </li>
+          {% endif %}
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'nosotros' %}" style="font-weight: bold; color: #75bb93;">Salud Animal</a>
-                    </li>
+          {% if user.is_staff %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="turnosDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              Turnos
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="turnosDropdown">
+              <li><a class="dropdown-item" href="{% url 'turnos:listado' %}">Turnos</a></li>
+            </ul>
+          </li>
+          {% endif %}
 
-                    <!-- Opciones para colaboradores (solo staff) -->
-                    {% if user.is_staff %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" style="color: #9c86d1; font-weight: bold;">
-                            Productos
-                        </a>
+          {% if user.is_staff or user|has_group:"Facturadores" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="listadosDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              Listados
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="listadosDropdown">
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:listar_facturas' %}">Caja Diario</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:modificacion_stock' %}">Stock en Depósito.</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:movimiento_cliente' %}">Listados de Facturas</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:lista_cuenta_corriente' %}">Listados Cuenta Cte</a></li>
+              <li><a class="dropdown-item" href="{% url 'CarritoApp:productos_vendidos' %}">Productos Vendidos</a></li>
+            </ul>
+          </li>
+          {% endif %}
 
-                        <ul class="dropdown-menu"       
-                            aria-labelledby="colaboradorDropdown">
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:tipo_pago_list' %}" style="color: #0d3b66; font-weight: bold;">
-                            Tipo Pago Carrito Online</a></li>
-                            <li><a class="dropdown-item" href="{% url 'modulo1:agregar_metodo_pago' %}" style="color: #2e7d32; font-weight: bold;">Modo de Pago Factura</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:agregar_provedor' %}">Proveedores</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:agregar_categoria' %}">Categoría</a></li>
-                            <li><a class="dropdown-item fw-bold" href="{% url 'CarritoApp:agregar_producto' %}">Agregar y Editar Producto</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:planilla_compra' %}">Planilla de Compra</a></li>
-                        </ul>
-                    </li>
-                {% endif %}
+          {% if user.is_staff or user|has_group:"Facturadores" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="ventaDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false"
+               style="color:#c1c9c2; font-weight:bold;">
+              Venta
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="ventaDropdown">
+              <li><a class="dropdown-item" href="{% url 'modulo1:prueba' %}" style="color:#2e7d32; font-weight:bold;">Factura</a></li>
+              <li><a class="dropdown-item" href="{% url 'libros:listar_ctacorriente' %}" style="color:#1c163d; font-weight:bold;">Cuenta Corriente</a></li>
+              <li><a class="dropdown-item" href="{% url 'backup:listar_respaldos' %}" style="color:#882764; font-weight:bold;">Respaldo</a></li>
+            </ul>
+          </li>
+          {% endif %}
 
-                {% if user.is_staff %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Consultas
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="colaboradorDropdown">
-                            <li><a class="dropdown-item" href="{% url 'opiniones:listar' %}">Consutas de Productos</a></li>
+        </ul>
 
-                            <li>
-                            <a class="dropdown-item" href="{% url 'CarritoApp:mensajes_admin' %}">
-                                Mensaje de Clientes
-                            </a>
-                            </li>
-                        </ul>
-                    </li>
-                {% endif %}
+        <!-- DERECHA (usuario) -->
+        <ul class="navbar-nav ms-auto">
+          {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
+               role="button" data-bs-toggle="dropdown" aria-expanded="false">
 
-                    {% if user.is_staff %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Turnos
-                        </a>
+              <img
+                src="{% if user.imagen_usuario and user.imagen_usuario.name %}{{ user.imagen_usuario.url }}{% else %}{{ DEFAULT_AVATAR }}{% endif %}"
+                onerror="this.onerror=null;this.src='{{ DEFAULT_AVATAR }}';"
+                width="40" height="40"
+                class="rounded-circle me-2"
+                alt="Imagen de perfil">
 
-                        <ul class="dropdown-menu" aria-labelledby="colaboradorDropdown">
-                            <li><a class="dropdown-item" href="{% url 'turnos:listado' %}">Consultas Turnos</a></li>
-                        </ul>
-                    </li>
-                    {% endif %}
+              <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+            </a>
 
-                {% if user.is_staff or user|has_group:"Facturadores" %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Listados
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="colaboradorDropdown">
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:listar_facturas' %}">Control de Caja Diario</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:modificacion_stock' %}">Stock en Depósito.</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:movimiento_cliente' %}">Listados de Facturas</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:lista_cuenta_corriente' %}">Listados Cuenta Cte</a></li>
-                            <li><a class="dropdown-item" href="{% url 'CarritoApp:productos_vendidos' %}">Productos Vendidos</a></li>
-                        </ul>
-                    </li>
-                {% endif %}
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              {% if request.user.username != "invitado_whatsapp" %}
+              <li><a class="dropdown-item" href="{% url 'apps.blog_auth:editar_usuario' user.pk %}">Modificar Perfil</a></li>
+              {% endif %}
+              {% if user.is_staff %}
+              <li><a class="dropdown-item" href="{% url 'blog_auth:lista_usuarios' %}">Listado de Usuarios</a></li>
+              {% endif %}
+              <li>
+                <form method="post" action="{% url 'apps.blog_auth:cerrar_sesion' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'apps.blog_auth:iniciar_sesion' %}" style="font-weight:bold; font-size:18px;">
+              Iniciar Sesión
+            </a>
+          </li>
+          {% endif %}
+        </ul>
 
-                {% if user.is_staff or user|has_group:"Facturadores" %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="colaboradorDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" style="color: #c1c9c2; font-weight: bold;">
-                            Venta
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="colaboradorDropdown">
-                            <li><a class="dropdown-item" href="{% url 'modulo1:prueba' %}" style="color: #2e7d32; font-weight: bold;">Factura</a></li>
-                            <li><a class="dropdown-item" href="{% url 'libros:listar_ctacorriente' %}" style="color: #1c163d; font-weight: bold;">Cuenta Corriente</a></li>
-                            <li><a class="dropdown-item" href="{% url 'backup:listar_respaldos' %}" style="color: #882764; font-weight: bold;">Respaldo</a></li>
-                        </ul>
-                    </li>
-                {% endif %}
-                </ul>
-                
-                <!-- Perfil de usuario y autenticación -->
-                <ul class="navbar-nav ms-auto">
-                {% if user.is_authenticated %}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
-                    role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="dropdown d-flex align-items-center">
+      </div>
+    </div>
+  </nav>
 
-                        <img
-                        src="{% if user.imagen_usuario and user.imagen_usuario.name %}{{ user.imagen_usuario.url }}{% else %}{{ DEFAULT_AVATAR }}{% endif %}"
-                        onerror="this.onerror=null;this.src='{{ DEFAULT_AVATAR }}';"
-                        width="40" height="40"
-                        class="rounded-circle me-2"
-                        alt="Imagen de perfil">
+  {% block contenido %}{% endblock %}
 
-                        <span>
-                        {{ request.user.first_name|default:request.user.last_name|default:request.user.email|default:request.user.username }}
-                        </span>
-                    </div>
-                    </a>
-
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                    {% if request.user.is_authenticated and request.user.username != "invitado_whatsapp" %}  
-                    <li><a class="dropdown-item" href="{% url 'apps.blog_auth:editar_usuario' user.pk %}">Modificar Perfil</a></li>
-                    {% endif %}
-                    {% if user.is_staff %}
-                    <li><a class="dropdown-item" href="{% url 'blog_auth:lista_usuarios' %}">Listado de Usuarios</a></li>
-                    {% endif %}
-                    <li>
-                        <form method="post" action="{% url 'apps.blog_auth:cerrar_sesion' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="dropdown-item">Cerrar sesión</button>
-                        </form>
-                    </li>
-                    </ul>
-                </li>
-                {% else %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'apps.blog_auth:iniciar_sesion' %}" style="font-weight: bold; font-size: 18px;">
-                    Iniciar Sesión
-                    </a>
-                </li>
-                {% endif %}
-                </ul>
-                
-            </div>
-        </div>
-    </nav>
-
-{% block contenido %}
-     <!-- contenido -->
-{% endblock %}
-    <!-- Cargar Bootstrap JS y otros scripts necesarios -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+          crossorigin="anonymous"></script>
 </body>
-</html>
 
+</html>
 {% block footer %}
 {% include 'footer.html' %}
 {% endblock %}

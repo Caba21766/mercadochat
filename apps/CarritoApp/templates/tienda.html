@@ -1,344 +1,391 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block navegacion %}
-{% include 'navegacion.html' %}
+  {% include 'navegacion.html' %}
 {% endblock %}
+
 {% block contenido %}
 
 <div class="container">
-<!-- 🔹 Mostrar mensaje si el usuario NO está autenticado -->
 
 
 <style>
-        .titulo-grueso {
-            color: #1a1918;
-            font-weight: 900;
-        }
+  .badge { font-size: 0.75rem; padding: 4px 6px; }
 
-        .badge {
-        font-size: 0.75rem;
-        padding: 4px 6px;
-        }
-
-/* Personalizar los iconos de navegación del carrusel */
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-    background-color: rgba(0, 0, 0, 0.5); /* Fondo oscuro semi-transparente */
-    border-radius: 50%; /* Hace que la flecha tenga forma circular */
-    padding: 15px; /* Ajusta el tamaño del icono */
-    transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
-}
-
-/* Efecto al pasar el mouse sobre las flechas */
-.carousel-control-prev:hover .carousel-control-prev-icon,
-.carousel-control-next:hover .carousel-control-next-icon {
-    background-color: rgba(0, 0, 0, 0.8); /* Oscurece un poco más al pasar el mouse */
-    transform: scale(1.1); /* Hace un pequeño zoom */
-}
-
-/* Eliminar cualquier contorno o efecto azul en algunos navegadores */
-.carousel-control-prev,
-.carousel-control-next {
-    background: none !important; /* Quita cualquier fondo predeterminado */
+  /* ==========================
+     CARRUSEL PRODUCTOS (solo cards de producto)
+  ========================== */
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon{
+    background-color: rgba(0,0,0,.5);
+    border-radius: 50%;
+    padding: 15px;
+    transition: background-color .3s ease-in-out, transform .2s ease-in-out;
+  }
+  .carousel-control-prev:hover .carousel-control-prev-icon,
+  .carousel-control-next:hover .carousel-control-next-icon{
+    background-color: rgba(0,0,0,.8);
+    transform: scale(1.1);
+  }
+  .carousel-control-prev,
+  .carousel-control-next{
+    background: none !important;
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-}
+    width: 8%;
+  }
 
-/* Ajuste para mejorar la visibilidad */
-.carousel-control-prev,
-.carousel-control-next {
-    width: 8%; /* Reduce el ancho del área clickeable */
-}
-
-/* Ajustar el tamaño y alineación de las imágenes */
-.carousel-item img {
-    width: 100%; /* Asegura que la imagen ocupe todo el ancho disponible */
-    height: 250px; /* Mantiene una altura uniforme en todas las imágenes */
-    object-fit: cover; /* Recorta la imagen sin deformarla */
-    border-radius: 10px; /* Bordes redondeados para un diseño más profesional */
-}
-</style>
-<style>
-    .texto-estilizado {
-        font-family: 'Book Antiqua', Georgia, serif;
-        font-size: 1.7rem; /* Cambiá esto para ajustar el tamaño */
-        color: #2c3e50;   /* Cambiá esto para el color */
-        letter-spacing: 0.5px;
-    }
-</style>
-
-
-<style>
-/* ===== Ajustes para que 2 tarjetas en móvil se vean bien ===== */
-@media (max-width: 576px){
-
-  /* achica imagen del carrusel */
-  .carousel-item img{
-    height: 170px;
+  /* ✅ SOLO productos */
+  .card .carousel-item img{
+    width: 100%;
+    height: 250px;
     object-fit: cover;
+    border-radius: 10px;
   }
 
-  /* achica padding y letras */
-  .card-body{
-    padding: .55rem;
-  }
-
-  .card-title{
-    font-size: .95rem;
-    margin-bottom: .35rem;
-    line-height: 1.15;
-  }
-
-  .card-text{
-    font-size: .78rem;
-    margin-bottom: .35rem;
-    line-height: 1.15;
-  }
-
-  /* botones más compactos */
-  .card-body .btn{
-    font-size: .72rem;
-    padding: .25rem .45rem;
-  }
-
-  /* espacio entre columnas más prolijo */
-  .row.g-3{
-    --bs-gutter-x: .75rem;
-    --bs-gutter-y: .75rem;
-  }
-
-  /* bordes más lindos */
-  .card{
-    border-radius: 12px;
-  }
+  /* ==========================
+     HERO (carrusel + cards)
+  ========================== */
+.hero-banner{
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #F3EFE8; /* beige elegante */
+  height: clamp(240px, 40vw, 460px);
 }
+
+  /* carrusel ocupa todo el hero */
+  .hero-carousel,
+  .hero-carousel .carousel-inner,
+  .hero-carousel .carousel-item{
+    height: 100%;
+  }
+
+  /* ✅ base común del hero (SIN object-fit acá) */
+  .hero-carousel .carousel-item img{
+    width: 100% !important;
+    height: 100% !important;
+    object-position: center;
+    border-radius: 0 !important;
+    display: block;
+  }
+
+  /* ✅ Imagen 1 (banner grande) */
+  .hero-img-cover{
+    object-fit: cover !important;
+  }
+
+  /* ✅ Imagen 2 y 3 (se ven completas) */
+  .hero-img-contain{
+    object-fit: contain !important;
+    background: none; /* ✅ beige del logo */
+  }
+
+  
+
+  /* overlay */
+ .hero-banner::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: none; /* ✅ sin oscurecer */
+  pointer-events:none;
+  z-index: 2;
+}
+
+  /* cards arriba */
+  .hero-cards{
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+  }
+
+  .hero-col{
+    display:flex;
+    justify-content:flex-end;
+  }
+
+  .hero-card{
+    width: 240px;
+    max-width: 92vw;
+    border-radius: 14px;
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(8px);
+  }
+  .hero-card .btn{
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .hero-card h6{ font-weight: 800; }
+
+  /* flechas e indicadores arriba del overlay */
+  .hero-carousel .carousel-control-prev,
+  .hero-carousel .carousel-control-next,
+  .hero-carousel .carousel-indicators{
+    z-index: 4;
+  }
+
+  /* ======= MÓVIL ======= */
+  @media (max-width: 576px){
+    .card .carousel-item img{ height: 170px; }
+
+    /* tarjetas producto */
+    .card-body{ padding: .55rem; }
+    .card-title{
+      font-size: .95rem;
+      margin-bottom: .35rem;
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-text{ font-size: .78rem; margin-bottom: .35rem; line-height: 1.15; }
+    .card-body .btn{ font-size: .72rem; padding: .25rem .45rem; }
+    .row.g-3{ --bs-gutter-x: .75rem; --bs-gutter-y: .75rem; }
+    .card{ border-radius: 12px; }
+
+    /* hero */
+    .hero-banner{ height: 260px; }
+
+    .hero-cards .row{
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .hero-card{
+      width: 140px;
+      max-width: 210px;
+    }
+    .hero-card .card-body{
+      padding: .45rem .55rem;
+    }
+
+    .hero-card select,
+    .hero-card button{
+      width: 100%;
+    }
+  }
 </style>
 
 
-<style>
-@media (max-width: 576px){
-  .card-title{
-    display: -webkit-box;
-    -webkit-line-clamp: 2;   /* máximo 2 líneas */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-}
-</style>
+<!-- ✅ HERO (Carrusel + 3 tarjetas) -->
+<div class="hero-banner">
 
-    <!-- Filtro y Carrito -->
-    <div class="row mb-3 d-flex align-items-center">
-        <div class="col-12 col-md-8">
-            
+  <!-- ✅ CARRUSEL HERO -->
+  <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="3500">
+    <div class="carousel-inner">
 
-<form method="get" action="" class="d-flex flex-column flex-sm-row align-items-center">
-    <label for="categoria" class="me-2 small fw-bold">Categoría:</label>
-    <select name="categoria" id="categoria" class="form-select form-select-sm me-2">
-        <option value="">--Todas las Categorías--</option>
-        {% for categoria in categorias %}
-        <option value="{{ categoria.id }}" {% if categoria.id == categoria_seleccionada %}selected{% endif %}>
-            {{ categoria.nombre }}
-        </option>
-        {% endfor %}
-    </select>
-    <button type="submit" class="btn btn-secondary btn-sm d-flex align-items-center px-2 py-1" style="font-size: 0.75rem;">
-        <i class="bi bi-search me-1" style="font-size: 0.9rem;"></i> Buscar
+  <!-- Imagen 1 (queda igual) -->
+  <div class="carousel-item active">
+    <img src="{% static 'img/mercadochat12.png' %}" class="hero-img-cover" alt="MercadoChat 1">
+  </div>
+
+  <!-- Imagen 2 -->
+  <div class="carousel-item">
+    <img src="{% static 'img/mercadochat5.png' %}" class="hero-img-contain" alt="MercadoChat 2">
+  </div>
+
+  <!-- Imagen 3 -->
+  <div class="carousel-item">
+    <img src="{% static 'img/mercadochat6.png' %}" class="hero-img-contain" alt="MercadoChat 3">
+  </div>
+
+</div>
+
+    <!-- flechas -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Anterior</span>
     </button>
-</form>
 
-</div>
-        <div class="col-12 col-md-4 text-end mt-2 mt-md-0">
-          <a href="{% url 'turnos:paso1_dni' %}"
-            class="btn btn-danger btn-sm bg-danger-subtle text-dark border border-danger-subtle me-2">
-            <i class="bi bi-calendar-check"></i> Turnos
-          </a>
-          <a href="{% url 'ver_carrito' %}" class="btn btn-secondary btn-sm position-relative">
-            <i class="bi bi-cart3"></i> Carrito
-            {% if request.session.carrito %}
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                {{ request.session.carrito|length }}
-              </span>
-            {% endif %}
-          </a>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+
+    <!-- puntitos -->
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+  </div>
+
+  <!-- ✅ CARDS arriba del hero -->
+  <div class="hero-cards">
+    <div class="row g-2 justify-content-end">
+
+      <!-- Tarjeta 1 -->
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 hero-col">
+        <div class="card hero-card shadow-sm">
+          <div class="card-body py-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="me-2">
+                <h6 class="mb-0"><i class="bi bi-calendar-check me-1"></i> Ingresar</h6>
+              </div>
+              <a href="{% url 'turnos:paso1_dni' %}" class="btn btn-primary btn-sm">Ir</a>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Tarjeta 2 -->
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 hero-col">
+        <div class="card hero-card shadow-sm">
+          <div class="card-body py-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="me-2">
+                <h6 class="mb-0">
+                  <i class="bi bi-cart3 me-1"></i> Carrito
+                  {% if request.session.carrito %}
+                    <span class="badge rounded-pill bg-danger ms-1">{{ request.session.carrito|length }}</span>
+                  {% endif %}
+                </h6>
+              </div>
+              <a href="{% url 'ver_carrito' %}" class="btn btn-dark btn-sm">Ver</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3 -->
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 hero-col">
+        <div class="card hero-card shadow-sm">
+          <div class="card-body py-2">
+            <form method="get" action="" class="d-flex flex-column flex-sm-row align-items-stretch gap-2">
+              <select name="categoria" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Seleccione</option>
+                {% for categoria in categorias %}
+                  <option value="{{ categoria.id }}"
+                    {% if categoria.id|stringformat:"s" == categoria_seleccionada|stringformat:"s" %}selected{% endif %}>
+                    {{ categoria.nombre }}
+                  </option>
+                {% endfor %}
+              </select>
+
+              <button type="submit" class="btn btn-secondary btn-sm px-2">
+                <i class="bi bi-search me-1"></i> Buscar
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>
+<!-- ✅ FIN HERO -->
 
-<!--<div class="alert alert-info">
-  llega productos_pagina? = {{ productos_pagina|default:"NO LLEGA" }} |
-  count = {{ productos_pagina.paginator.count|default:"-" }}
-</div> -->
-
-
-<!-- Productos: 5 por fila SIEMPRE -->
+<!-- ================= Productos ================= -->
 <div class="container-fluid px-3">
   <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
     {% for producto in productos_pagina %}
-      <div class="col">
-        <div class="card h-100 shadow-sm">
+    <div class="col">
+      <div class="card h-100 shadow-sm">
 
-          <!-- Carrusel de imágenes -->
-          <div id="carouselProducto{{ producto.pk }}" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-inner">
-              {% if producto.imagen or producto.imagen2 or producto.imagen3 or producto.imagen4 or producto.imagen5 %}
-                {% if producto.imagen %}
+        <!-- Carrusel producto -->
+        <div id="carouselProducto{{ producto.pk }}" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            {% if producto.imagen or producto.imagen2 or producto.imagen3 or producto.imagen4 or producto.imagen5 %}
+              {% if producto.imagen %}
                 <div class="carousel-item active">
                   <img src="{{ producto.imagen.url }}" class="d-block w-100" alt="{{ producto.nombre_producto }}">
                 </div>
-                {% endif %}
-                {% if producto.imagen2 %}
+              {% endif %}
+              {% if producto.imagen2 %}
                 <div class="carousel-item {% if not producto.imagen %}active{% endif %}">
                   <img src="{{ producto.imagen2.url }}" class="d-block w-100" alt="{{ producto.nombre_producto }}">
                 </div>
-                {% endif %}
-                {% if producto.imagen3 %}
+              {% endif %}
+              {% if producto.imagen3 %}
                 <div class="carousel-item {% if not producto.imagen and not producto.imagen2 %}active{% endif %}">
                   <img src="{{ producto.imagen3.url }}" class="d-block w-100" alt="{{ producto.nombre_producto }}">
                 </div>
-                {% endif %}
-                {% if producto.imagen4 %}
+              {% endif %}
+              {% if producto.imagen4 %}
                 <div class="carousel-item {% if not producto.imagen and not producto.imagen2 and not producto.imagen3 %}active{% endif %}">
                   <img src="{{ producto.imagen4.url }}" class="d-block w-100" alt="{{ producto.nombre_producto }}">
                 </div>
-                {% endif %}
-                {% if producto.imagen5 %}
+              {% endif %}
+              {% if producto.imagen5 %}
                 <div class="carousel-item {% if not producto.imagen and not producto.imagen2 and not producto.imagen3 and not producto.imagen4 %}active{% endif %}">
                   <img src="{{ producto.imagen5.url }}" class="d-block w-100" alt="{{ producto.nombre_producto }}">
                 </div>
-                {% endif %}
-              {% else %}
-                <div class="carousel-item active">
-                  <img src="{% static 'img/default_product.jpg' %}" class="d-block w-100" alt="Imagen por defecto">
-                </div>
               {% endif %}
-            </div>
-
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselProducto{{ producto.pk }}" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselProducto{{ producto.pk }}" data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            </button>
-          </div>
-
-          <!-- Info -->
-          <div class="card-body text-center">
-            <h5 class="card-title">{{ producto.nombre_producto }}</h5>
-            <p class="card-text" style="color:#4d130d;font-weight:bold;">Descripción: {{ producto.descripcion }}</p>
-            <p class="card-text" style="color:#21237a;font-weight:bold;">Precio: ${{ producto.precio }}</p>
-            <p class="card-text"><strong>Stock:</strong> {{ producto.stock }}</p>
-
-            <a href="{% url 'opiniones:agregar_opinion' producto.id %}" class="btn btn-secondary btn-sm">Consulta</a>
-            
-            {% if producto.stock > 0 %}
-
-              {% if user.is_authenticated %}
-                <a href="{% url 'CarritoApp:Add' producto.id %}?next={{ request.get_full_path|urlencode }}"
-                  class="btn btn-primary btn-sm">
-                  Comprar
-                </a>
-              {% else %}
-                <a href="{% url 'apps.blog_auth:iniciar_sesion' %}?next={{ request.get_full_path|urlencode }}"
-                  class="btn btn-primary btn-sm"
-                  onclick="alert('Tenés que iniciar sesión o registrarte para comprar.');">
-                  Comprar
-                </a>
-              {% endif %}
-
             {% else %}
-              <button class="btn btn-outline-danger btn-sm" disabled>Sin stock</button>
+              <div class="carousel-item active">
+                <img src="{% static 'img/default_product.jpg' %}" class="d-block w-100" alt="Imagen por defecto">
+              </div>
             {% endif %}
-
-
-
           </div>
 
+          <button class="carousel-control-prev" type="button" data-bs-target="#carouselProducto{{ producto.pk }}" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#carouselProducto{{ producto.pk }}" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          </button>
         </div>
+
+        <!-- Info -->
+        <div class="card-body text-center">
+          <h5 class="card-title">{{ producto.nombre_producto }}</h5>
+          <p class="card-text" style="color:#4d130d;font-weight:bold;">Descripción: {{ producto.descripcion }}</p>
+          <p class="card-text" style="color:#21237a;font-weight:bold;">Precio: ${{ producto.precio }}</p>
+          <p class="card-text"><strong>Stock:</strong> {{ producto.stock }}</p>
+
+          <a href="{% url 'opiniones:agregar_opinion' producto.id %}" class="btn btn-secondary btn-sm">Ver</a>
+
+          {% if producto.stock > 0 %}
+            {% if user.is_authenticated %}
+              <a href="{% url 'CarritoApp:Add' producto.id %}?next={{ request.get_full_path|urlencode }}"
+                 class="btn btn-primary btn-sm">Comprar</a>
+            {% else %}
+              <a href="{% url 'apps.blog_auth:iniciar_sesion' %}?next={{ request.get_full_path|urlencode }}"
+                 class="btn btn-primary btn-sm"
+                 onclick="alert('Tenés que iniciar sesión o registrarte para comprar.');">Comprar</a>
+            {% endif %}
+          {% else %}
+            <button class="btn btn-outline-danger btn-sm" disabled>Sin stock</button>
+          {% endif %}
+        </div>
+
       </div>
+    </div>
     {% endfor %}
   </div>
 </div>
 
-<!-- Navegación de Páginas -->
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            {% if productos_pagina.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ productos_pagina.previous_page_number }}">Anterior</a>
-            </li>
-            {% endif %}
-            {% for num in productos_pagina.paginator.page_range %}
-            <li class="page-item {% if num == productos_pagina.number %}active{% endif %}">
-                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-            </li>
-            {% endfor %}
-            {% if productos_pagina.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ productos_pagina.next_page_number }}">Ir</a>
-            </li>
-            {% endif %}
-        </ul>
-    </nav>
-</div>
+<!-- Paginación -->
+<nav aria-label="Page navigation" class="mt-3">
+  <ul class="pagination justify-content-center">
+    {% if productos_pagina.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ productos_pagina.previous_page_number }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}">Anterior</a>
+    </li>
+    {% endif %}
 
-<!-- Botón flotante o en el footer -->
-<!-- Botón flotante o en el footer -->
-<!-- Botón flotante o en el footer -->
-<!--<button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalMensaje">
-  <i class="bi bi-chat-dots"></i> Mensaje
-</button>-->
-<!-- Modal -->
+    {% for num in productos_pagina.paginator.page_range %}
+    <li class="page-item {% if num == productos_pagina.number %}active{% endif %}">
+      <a class="page-link" href="?page={{ num }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}">{{ num }}</a>
+    </li>
+    {% endfor %}
 
-<div class="modal fade" id="modalMensaje" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form method="post" action="{% url 'CarritoApp:crear_mensaje' %}">
-        {% csrf_token %}
-        <div class="modal-header">
-          <h5 class="modal-title">Enviar mensaje al administrador</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
+    {% if productos_pagina.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ productos_pagina.next_page_number }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}">Ir</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
 
-        <div class="modal-body">
-
-          {% if user.is_authenticated %}
-            <div class="mb-2">
-              <label class="form-label">Apellido</label>
-              <input type="text" name="apellido" class="form-control"
-                     value="{{ user.last_name }}" readonly>
-            </div>
-            <div class="mb-2">
-              <label class="form-label">Nombre</label>
-              <input type="text" name="nombre" class="form-control"
-                     value="{{ user.first_name }}" readonly>
-            </div>
-            <div class="mb-2">
-              <label class="form-label">Email (para respuesta)</label>
-              <input type="email" name="email_contacto" class="form-control"
-                     value="{{ user.email }}" readonly>
-            </div>
-          {% else %}
-            <!-- Invitados: mostrar campos editables o invitar a iniciar sesión -->
-            <div class="alert alert-info py-2">
-              Debés iniciar sesión para enviar un mensaje.
-              <a href="{% url 'apps.blog_auth:iniciar_sesion' %}" class="btn btn-sm btn-primary ms-2">Iniciar sesión</a>
-            </div>
-          {% endif %}
-
-          <div class="mb-2">
-            <label class="form-label">Mensaje / Pedido (máx. 255)</label>
-            <input type="text" name="pedido" maxlength="255" class="form-control" required>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-          {% if user.is_authenticated %}
-            <button type="submit" class="btn btn-primary">Enviar</button>
-          {% endif %}
-        </div>
-      </form>
-    </div>
-  </div>
 </div>
 {% endblock %}

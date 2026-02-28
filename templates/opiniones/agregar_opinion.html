@@ -1,157 +1,526 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block navegacion %}
 {% include 'navegacion.html' %}
 {% endblock %}
+
 {% block contenido %}
 
+<style>
+  /* ==========================
+     NETFLIX LIGHT (Warm Gray)
+     (sin fondos negros)
+  ========================== */
+  :root{
+    --nf-red:#817a7a;
+    --ink:#111827;
+    --muted:#6b7280;
+    --bg:#f3f4f6;        /* gris cálido claro */
+    --card:#ffffff;
+    --soft:#eef0f3;
+    --border: rgba(17,24,39,.12);
+    --shadow: 0 18px 60px rgba(2,6,23,.10);
+  }
 
-<div class="container-fluid bg-light d-flex justify-content-center" style="padding-top: 90px;">
-    <div class="card shadow-lg border-0 rounded" style="max-width: 500px; width: 100%;">
+  .nf-page{
+    min-height: 100vh;
+    padding-top: 90px;
+    padding-bottom: 40px;
+    background:
+      radial-gradient(900px 420px at 10% 0%, rgba(229,9,20,.08), transparent 55%),
+      radial-gradient(900px 420px at 90% 10%, rgba(17,24,39,.06), transparent 55%),
+      linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+  }
 
-        <!-- Imagen Principal -->
-        <div class="p-0 overflow-hidden rounded-top" style="background-color: #f8f9fa;">
-            {% if producto.imagen %}
-                <img src="{{ producto.imagen.url }}"
-                     class="card-img-top img-fluid"
-                     alt="{{ producto.nombre }}"
-                     style="height: 250px; width: 100%; object-fit: contain; background-color: #f8f9fa;">
+  /* Card principal clara */
+  .nf-card{
+    max-width: 560px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  /* HERO (caja imagen) gris cálida */
+  .nf-hero{
+    position: relative;
+    background: linear-gradient(180deg, #f7f7f8 0%, #eceef2 100%);
+    border-bottom: 1px solid rgba(17,24,39,.08);
+  }
+  .nf-hero img{
+    height: 280px;
+    width: 100%;
+    object-fit: contain;
+    background: #e6e7eb; /* gris claro detrás */
+    display:block;
+    cursor:pointer;
+  }
+
+  /* Degradado suave + acento rojo (Netflix vibe) */
+  .nf-hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(700px 240px at 18% 0%, rgba(229,9,20,.16), transparent 58%),
+      linear-gradient(180deg, rgba(255,255,255,.0) 60%, rgba(17,24,39,.25) 100%);
+    pointer-events:none;
+  }
+
+  /* Título y badge */
+  .nf-hero-title{
+    position:absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 14px;
+    z-index: 2;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap: 12px;
+  }
+  .nf-name{
+    margin:0;
+    color:#fff;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    text-transform: uppercase;
+    text-shadow: 0 10px 24px rgba(0,0,0,.25);
+  }
+
+  .nf-badge{
+    color:#fff;
+    font-weight: 900;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: .80rem;
+    border: 1px solid rgba(229,9,20,.35);
+    background: rgba(229,9,20,.18);
+    text-shadow: 0 10px 18px rgba(0,0,0,.20);
+  }
+  .nf-badge--ok{
+    border-color: rgba(16,185,129,.35);
+    background: rgba(16,185,129,.18);
+  }
+  .nf-badge--warn{
+    border-color: rgba(245,158,11,.40);
+    background: rgba(245,158,11,.18);
+  }
+  .nf-badge--danger{
+    border-color: rgba(239,68,68,.45);
+    background: rgba(239,68,68,.18);
+  }
+
+  /* INFO del producto en caja gris clara */
+  .nf-body{
+    padding: 18px;
+  }
+  .nf-info-box{
+    background: linear-gradient(180deg, #f6f7f9 0%, #eef0f4 100%);
+    border: 1px solid rgba(17,24,39,.10);
+    border-radius: 18px;
+    padding: 14px 14px;
+  }
+  .nf-line{
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .nf-line strong{
+    color: var(--ink);
+    font-weight: 900;
+  }
+  .nf-price{ color:#059669; font-weight: 900; }
+  .nf-stock{ color:#dc2626; font-weight: 900; }
+
+  /* Título sección miniaturas */
+  .nf-thumbs-wrap{ padding: 0 18px 18px; }
+  .nf-thumbs-title{
+    color: var(--ink);
+    font-weight: 900;
+    text-align:center;
+    margin: 10px 0 10px;
+    letter-spacing: .2px;
+  }
+
+  /* Carrusel horizontal */
+  .nf-thumbs-shell{ position: relative; }
+  .nf-thumbs{
+    display:flex;
+    gap: 12px;
+    overflow-x:auto;
+    padding: 8px 44px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+  .nf-thumbs::-webkit-scrollbar{ height: 10px; }
+  .nf-thumbs::-webkit-scrollbar-thumb{
+    background: rgba(17,24,39,.18);
+    border-radius: 999px;
+  }
+
+  .nf-thumb{
+    flex: 0 0 170px;
+    scroll-snap-align: start;
+    border-radius: 16px;
+    overflow:hidden;
+    background:#fff;
+    border: 1px solid rgba(17,24,39,.12);
+    box-shadow: 0 10px 26px rgba(2,6,23,.10);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    cursor: pointer;
+  }
+  .nf-thumb img{
+    width:100%;
+    height: 120px;
+    object-fit: cover;
+    display:block;
+  }
+  .nf-thumb:hover{
+    transform: scale(1.05);
+    border-color: rgba(229,9,20,.30);
+    box-shadow: 0 16px 40px rgba(2,6,23,.14);
+  }
+
+  /* Flechas */
+  .nf-arrow{
+    position:absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(17,24,39,.14);
+    background: rgba(255,255,255,.75);
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition: transform .15s ease, background .15s ease, opacity .15s ease;
+    z-index: 3;
+    user-select:none;
+    box-shadow: 0 10px 22px rgba(2,6,23,.10);
+  }
+  .nf-arrow:hover{
+    background: rgba(255,255,255,.95);
+    transform: translateY(-50%) scale(1.06);
+  }
+  .nf-arrow:disabled{
+    opacity: .35;
+    cursor: not-allowed;
+    transform: translateY(-50%);
+  }
+  .nf-arrow--prev{ left: 10px; }
+  .nf-arrow--next{ right: 10px; }
+  .nf-arrow span{ font-size: 18px; line-height: 1; font-weight: 900; }
+
+  /* Secciones inferiores (form + tabla) */
+  .nf-section{
+    background:#fff;
+    border: 1px solid rgba(17,24,39,.10);
+    border-radius: 22px;
+    box-shadow: 0 16px 44px rgba(2,6,23,.08);
+    overflow:hidden;
+  }
+  .nf-section .nf-header{
+    background: linear-gradient(90deg, rgba(46, 45, 46, 0.92), rgba(65, 64, 64, 0.7));
+    color:#fff;
+    text-align:center;
+    padding: 14px 16px;
+    font-weight:900;
+    letter-spacing:.2px;
+  }
+  .nf-section .card-body{ padding: 18px; }
+
+  .nf-table thead th{
+    background: #f3f4f6 !important;
+    color: var(--ink) !important;
+    border-color: rgba(17,24,39,.10) !important;
+    font-weight: 900;
+  }
+  .nf-table tbody td{ vertical-align: middle; }
+
+  .btn-nf{
+    background: var(--nf-red);
+    border-color: var(--nf-red);
+    color:#fff;
+    font-weight: 900;
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .btn-nf:hover{ filter: brightness(.95); color:#fff; }
+
+
+  /* ✅ QUITAR TODO ROJO (dejar solo gris) */
+
+/* Fondo general: sacar glow rojo */
+.nf-page{
+  background:
+    radial-gradient(900px 420px at 10% 0%, rgba(129,122,122,.10), transparent 55%),
+    radial-gradient(900px 420px at 90% 10%, rgba(17,24,39,.06), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, var(--bg) 100%) !important;
+}
+
+/* HERO: sacar glow rojo dentro de la caja */
+.nf-hero::after{
+  background:
+    radial-gradient(700px 240px at 18% 0%, rgba(129,122,122,.18), transparent 58%),
+    linear-gradient(180deg, rgba(255,255,255,.0) 60%, rgba(17,24,39,.25) 100%) !important;
+}
+
+/* Badge SIN STOCK / etc: que sea gris (no rojo) */
+.nf-badge{
+  border: 1px solid rgba(129,122,122,.35) !important;
+  background: rgba(129,122,122,.18) !important;
+}
+.nf-badge--ok,
+.nf-badge--warn,
+.nf-badge--danger{
+  border-color: rgba(129,122,122,.35) !important;
+  background: rgba(129,122,122,.18) !important;
+}
+
+/* Hover de miniaturas: que no ponga borde rojo */
+.nf-thumb:hover{
+  border-color: rgba(129,122,122,.30) !important;
+}
+</style>
+
+
+
+<div class="nf-page">
+  <div class="container d-flex justify-content-center">
+    <div class="nf-card">
+
+      <!-- HERO -->
+      <div class="nf-hero">
+        {% if producto.imagen %}
+          <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre_producto }}"
+               id="nfMainImage" data-full="{{ producto.imagen.url }}">
+        {% else %}
+          <img src="{% static 'img/default-image.jpg' %}" alt="Sin Imagen"
+               id="nfMainImage" data-full="{% static 'img/default-image.jpg' %}">
+        {% endif %}
+
+        <div class="nf-hero-title">
+          <h5 class="nf-name">{{ producto.nombre_producto }}</h5>
+
+          {% with stock=producto.stock|default_if_none:0 %}
+            {% if stock <= 0 %}
+              <span class="nf-badge nf-badge--danger">SIN STOCK</span>
+            {% elif stock <= 3 %}
+              <span class="nf-badge nf-badge--warn">ÚLTIMOS {{ stock }}</span>
+            {% elif stock <= 10 %}
+              <span class="nf-badge nf-badge--warn">QUEDAN {{ stock }}</span>
             {% else %}
-                <img src="{% static 'img/default-image.jpg' %}"
-                     class="card-img-top img-fluid"
-                     alt="Sin Imagen"
-                     style="height: 250px; width: 100%; object-fit: contain; background-color: #f8f9fa;">
+              <span class="nf-badge nf-badge--ok">EN STOCK</span>
             {% endif %}
+          {% endwith %}
         </div>
+      </div>
 
-        <!-- Contenido de la Tarjeta -->
-        <div class="card-body p-4">
-            <h5 class="card-title text-center text-primary fw-bold mb-3">
-                {{ producto.nombre_producto }}
-            </h5>
-            <p class="card-text mb-2"><strong>Descripción:</strong> {{ producto.descripcion }}</p>
-            <p class="card-text mb-2"><strong>Precio:</strong> <span class="text-success fw-bold">${{ producto.precio }}</span></p>
-            <p class="card-text"><strong>Stock:</strong> <span class="text-danger fw-bold">{{ producto.stock }}</span></p>
+      <!-- INFO -->
+      <div class="nf-body">
+        <div class="nf-info-box">
+          <p class="nf-line"><strong>Descripción:</strong> {{ producto.descripcion }}</p>
+          <p class="nf-line"><strong>Precio:</strong> <span class="nf-price">${{ producto.precio }}</span></p>
+          <p class="nf-line mb-0"><strong>Stock:</strong> <span class="nf-stock">{{ producto.stock }}</span></p>
         </div>
+      </div>
 
-        <!-- Imágenes Adicionales -->
-        <div class="card-body">
-            <h6 class="text-center text-secondary mb-3">Imágenes Adicionales</h6>
-            <div class="row row-cols-2 g-2 justify-content-center">
-                <div class="col d-flex justify-content-center">
-                    {% if producto.imagen2 %}
-                        <img src="{{ producto.imagen2.url }}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% else %}
-                        <img src="{% static 'img/reydelpollo3.png' %}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% endif %}
-                </div>
+      <!-- THUMBS (Netflix row claro) -->
+      <div class="nf-thumbs-wrap">
+        <div class="nf-thumbs-title">Imágenes adicionales</div>
 
-                <div class="col d-flex justify-content-center">
-                    {% if producto.imagen3 %}
-                        <img src="{{ producto.imagen3.url }}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% else %}
-                        <img src="{% static 'img/reydelpollo3.png' %}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% endif %}
-                </div>
+        <div class="nf-thumbs-shell">
+          <button class="nf-arrow nf-arrow--prev" id="nfThumbPrev" type="button" aria-label="Anterior">
+            <span>‹</span>
+          </button>
 
-                <div class="col d-flex justify-content-center">
-                    {% if producto.imagen4 %}
-                        <img src="{{ producto.imagen4.url }}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% else %}
-                        <img src="{% static 'img/reydelpollo3.png' %}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% endif %}
-                </div>
-
-                <div class="col d-flex justify-content-center">
-                    {% if producto.imagen5 %}
-                        <img src="{{ producto.imagen5.url }}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% else %}
-                        <img src="{% static 'img/reydelpollo3.png' %}" class="img-thumbnail" style="height: 150px; width: 100%; object-fit: cover;">
-                    {% endif %}
-                </div>
+          <div class="nf-thumbs" id="nfThumbsTrack">
+            <div class="nf-thumb" data-bs-toggle="modal" data-bs-target="#nfImageModal">
+              {% if producto.imagen2 %}
+                <img src="{{ producto.imagen2.url }}" alt="Imagen 2" data-full="{{ producto.imagen2.url }}">
+              {% else %}
+                <img src="{% static 'img/mercadochat13.png' %}" alt="Default 2" data-full="{% static 'img/mercadochat13.png' %}">
+              {% endif %}
             </div>
+
+            <div class="nf-thumb" data-bs-toggle="modal" data-bs-target="#nfImageModal">
+              {% if producto.imagen3 %}
+                <img src="{{ producto.imagen3.url }}" alt="Imagen 3" data-full="{{ producto.imagen3.url }}">
+              {% else %}
+                <img src="{% static 'img/mercadochat13.png' %}" alt="Default 3" data-full="{% static 'img/mercadochat13.png' %}">
+              {% endif %}
+            </div>
+
+            <div class="nf-thumb" data-bs-toggle="modal" data-bs-target="#nfImageModal">
+              {% if producto.imagen4 %}
+                <img src="{{ producto.imagen4.url }}" alt="Imagen 4" data-full="{{ producto.imagen4.url }}">
+              {% else %}
+                <img src="{% static 'img/mercadochat13.png' %}" alt="Default 4" data-full="{% static 'img/mercadochat13.png' %}">
+              {% endif %}
+            </div>
+
+            <div class="nf-thumb" data-bs-toggle="modal" data-bs-target="#nfImageModal">
+              {% if producto.imagen5 %}
+                <img src="{{ producto.imagen5.url }}" alt="Imagen 5" data-full="{{ producto.imagen5.url }}">
+              {% else %}
+                <img src="{% static 'img/mercadochat13.png' %}" alt="Default 5" data-full="{% static 'img/mercadochat13.png' %}">
+              {% endif %}
+            </div>
+          </div>
+
+          <button class="nf-arrow nf-arrow--next" id="nfThumbNext" type="button" aria-label="Siguiente">
+            <span>›</span>
+          </button>
         </div>
+      </div>
 
     </div>
+  </div>
+
+  <!-- FORM + TABLA -->
+  <div class="container my-5">
+
+    <div class="nf-section mb-4">
+      <div class="nf-header">Realizar Consulta</div>
+
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data" class="row g-3">
+          {% csrf_token %}
+          {% if producto %}
+            <input type="hidden" name="producto" value="{{ producto.id }}">
+          {% endif %}
+
+          <div class="col-12">
+            <label for="texto" class="form-label fw-bold">Escribir Consulta</label>
+            <textarea class="form-control" id="texto" name="texto" rows="4" required>{{ opinion.texto }}</textarea>
+          </div>
+
+          {% if user.is_authenticated %}
+            <div class="col-12 text-end">
+              <button type="submit" class="btn btn-nf">Guardar Cambios</button>
+            </div>
+          {% else %}
+            <p class="text-danger text-center mb-0">Debe REGISTRASE / INICIAR SESION para EMITIR una Consulta.</p>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="nf-section">
+      <div class="nf-header">Consultas Realizadas</div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover mb-0 nf-table">
+          <thead class="text-center align-middle">
+            <tr>
+              <th>Usuario</th>
+              <th>Texto</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for op in opiniones %}
+              <tr>
+                <td class="align-middle">{{ op.usuario.first_name }} {{ op.usuario.last_name }}</td>
+                <td class="align-middle">{{ op.texto|safe }}</td>
+                <td class="align-middle">{{ op.fecha|date:"d M. Y H:i" }}</td>
+                <td class="align-middle text-center">
+                  {% if user.is_staff %}
+                    <a href="{% url 'opiniones:modificar_opinion' op.id %}" class="btn btn-warning btn-sm">Modificar</a>
+                  {% endif %}
+                  <a href="{% url 'opiniones:eliminar_opinion' op.id %}?next={% url 'opiniones:agregar_opinion' producto_id=op.producto.id %}"
+                     class="btn btn-danger btn-sm"
+                     onclick="return confirm('¿ Eliminar Consulta ?');">Eliminar</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted">No hay Consultas.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
 </div>
 
-
-<!-- Tarjeta del Formulario -->
-<div class="container my-5">
-    <div class="card shadow-lg border-0 rounded">
-        <div class="card-header bg-primary text-white text-center">
-            <h5 class="fw-bold mb-0">Realizar Consulta</h5>
-        </div>
-        
-        <!-- Contenido del Formulario -->
-        <div class="card-body">
-            <form method="POST" enctype="multipart/form-data" class="row g-3">
-                {% csrf_token %}
-                
-                <!-- Campo Oculto -->
-                {% if producto %}
-                    <input type="hidden" name="producto" value="{{ producto.id }}">
-                {% endif %}
-                
-                <!-- Campo de Texto -->
-                <div class="col-12">
-                    <label for="texto" class="form-label fw-bold">Escribir Consulta</label>
-                    <textarea class="form-control" id="texto" name="texto" rows="4" required>{{ opinion.texto }}</textarea>
-                </div>
-                
-                <!-- Botones -->
-                {% if user.is_authenticated %}
-                    <div class="col-12 text-end">
-                        <button type="submit" class="btn btn-success px-4">Guardar Cambios</button>
-                    </div>
-                {% else %}
-                    <p class="text-danger text-center">Debe REGISTRASE / INICIAR SESION para EMITIR una Consulta.</p>
-                {% endif %}
-            </form>
-        </div>
+<!-- MODAL IMAGEN (Bootstrap) -->
+<div class="modal fade" id="nfImageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="background:#fff; border:1px solid rgba(17,24,39,.12); border-radius:18px;">
+      <div class="modal-header" style="border-bottom:1px solid rgba(17,24,39,.10);">
+        <h6 class="modal-title fw-bold mb-0" style="color:#111827;">Vista previa</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" style="background:#f3f4f6;">
+        <img id="nfModalImage"
+             src="{% static 'img/default-image.jpg' %}"
+             alt="Vista previa"
+             style="width:100%; height:auto; border-radius:14px; background:#e5e7eb; object-fit:contain;">
+      </div>
     </div>
-    <!-- Tabla de Opiniones -->
-    <div class="card mt-4 shadow-sm">
-        <div class="card-header bg-secondary text-white text-center">
-            <h6 class="mb-0 fw-bold">Consultas Realizadas</h6>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover mb-0">
-                <thead class="table-primary text-center align-middle">
-                    <tr>
-                        <th>Usuario</th>
-                        <th>Texto</th>
-                        <th>Fecha</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for opinion in opiniones %}
-                        <tr>
-                            <td class="align-middle">{{ opinion.usuario.first_name }} {{ opinion.usuario.last_name }}</td>
-
-                            <td class="align-middle">{{ opinion.texto|safe }}</td>
-
-                            <td class="align-middle">{{ opinion.fecha|date:"d M. Y H:i" }}</td>
-                            <td class="align-middle text-center">
-                                {% if user.is_staff %}
-                                    <a href="{% url 'opiniones:modificar_opinion' opinion.id %}" class="btn btn-warning btn-sm">Modificar</a>
-                                {% endif %}
-                                    <a href="{% url 'opiniones:eliminar_opinion' opinion.id %}?next={% url 'opiniones:agregar_opinion' producto_id=opinion.producto.id %}"
-                                class="btn btn-danger btn-sm"
-                                onclick="return confirm('¿ Eliminar Consulta ?');">Eliminar</a>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center text-muted">No hay Consultas.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Flechas slider
+    const track = document.getElementById("nfThumbsTrack");
+    const prev  = document.getElementById("nfThumbPrev");
+    const next  = document.getElementById("nfThumbNext");
+
+    if (track && prev && next) {
+      const step = () => Math.max(220, Math.floor(track.clientWidth * 0.75));
+
+      function updateButtons(){
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= (maxScroll - 2);
+      }
+
+      prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+      next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+
+      track.addEventListener("scroll", updateButtons, { passive:true });
+      window.addEventListener("resize", updateButtons);
+      updateButtons();
+    }
+
+    // Modal: imagen principal y miniaturas
+    const modalImg = document.getElementById("nfModalImage");
+    const main = document.getElementById("nfMainImage");
+
+    if (main) {
+      main.addEventListener("click", () => {
+        const full = main.getAttribute("data-full") || main.src;
+        if (modalImg) modalImg.src = full;
+
+        if (window.bootstrap) {
+          const modalEl = document.getElementById("nfImageModal");
+          const m = new bootstrap.Modal(modalEl);
+          m.show();
+        }
+      });
+    }
+
+    document.querySelectorAll(".nf-thumb img").forEach((img) => {
+      img.addEventListener("click", () => {
+        const full = img.getAttribute("data-full") || img.src;
+        if (modalImg) modalImg.src = full;
+      });
+    });
+  });
+</script>
+
 {% endblock %}
 
 {% block footer %}

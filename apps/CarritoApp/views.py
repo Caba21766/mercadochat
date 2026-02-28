@@ -132,16 +132,6 @@ def agregar_compra(request):
     return render(request, TEMPLATE_AGREGAR_COMPRA,
                   {'form': form, 'compras': compras, 'producto': producto_pre})
 
-
-
-
-
-
-
-
-
-
-
 #-----------de compra... es un JSON----------------------------------------#
 from django.http import JsonResponse
 from .models import Producto
@@ -182,6 +172,7 @@ def obtener_numero_producto(request):
         return JsonResponse({'numero_producto': producto.numero_producto})
     except Producto.DoesNotExist:
         return JsonResponse({'numero_producto': ''})
+
 
 #-----------buscar producto de compra----------------------------------------#
 from django.http import JsonResponse
@@ -281,9 +272,6 @@ def planilla_compra(request):
         'total_precio': total_precio,
     })
 
-
-
-# --------------------Listado de Compra - listado de Compra con filtros --------------
 #------------------Agregar_categorias-------------------------------
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -322,10 +310,10 @@ def agregar_categoria(request):
         'form': form,
         'categorias': categorias,
     })
-
 #-------------------------------------#
-#-----Agregar_provedores----------------------------
 
+
+#-----Agregar_provedores----------------------------
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .forms import ProvedorForm
@@ -466,6 +454,7 @@ def sumar_producto(request, producto_id):
 def limpiar_carrito(request):
     request.session['carrito'] = {}
     return redirect('CarritoApp:ver_carrito')
+
 
 #----------------- ----TIENDA aqui enumera la factura-------------/views.py --
 from datetime import datetime
@@ -2117,9 +2106,7 @@ def imprimir_caja(request):
     return response
 
 
-# ------------------Totales factura para el CELULAR PDF------------------------------------------
-# ------------------Totales factura para el CELULAR PDF------------------------------------------
-# ------------------Totales factura para el CELULAR PDF------------------------------------------
+# ------Totales factura para el CELULAR PDF---------------------------
 import os
 import json
 from decimal import Decimal
@@ -2445,6 +2432,7 @@ def vista_resumen_factura(request, factura_id):
         "factura": factura,
         "detalle_productos": productos,
         "pdf_url": pdf_url,
+        
     })
 
 
@@ -3420,3 +3408,16 @@ def presupuesto_whatsapp_pdf(request):
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="presupuesto_{data.get("numero_factura","INV")}.pdf"'
     return response
+
+
+
+
+#----------------- Galeria del Carrusel ---------------------#
+from django.shortcuts import render
+from apps.CarritoApp.models import CarruselItem
+
+def historia(request):
+    carrusel_items = CarruselItem.objects.filter(activo=True).order_by("orden", "id")
+    return render(request, "nosotros.html", {   # ✅ porque está en /templates/nosotros.html
+        "carrusel_items": carrusel_items,
+    })

@@ -2,93 +2,185 @@
 {% load static %}
 
 {% block navegacion %}
-{% include 'navegacion.html' %}
+  {% include 'navegacion.html' %}
 {% endblock %}
 
 {% block contenido %}
+
+<style>
+  /* Fondo parejo */
+  html, body { background: #f8f9fa !important; }
+
+  /* Ajustes mobile */
+  @media (max-width: 576px){
+    .mobile-wrap { margin-top: 1rem !important; margin-bottom: 1rem !important; }
+
+    /* Card factura más compacta */
+    .invoice-card .card-body{ padding: .85rem !important; }
+    .invoice-logo { width: 64px !important; height: 64px !important; }
+    .invoice-title { font-size: 1.35rem !important; margin-bottom: .25rem !important; }
+    .invoice-number { font-size: 1rem !important; }
+
+    /* Separador más chico */
+    .invoice-hr{ margin: .5rem 0 .75rem !important; }
+
+    /* Cards del carrito más compactas */
+    .cart-card .card-body{ padding: .85rem !important; }
+
+    /* Botones + / - más cómodos */
+    .btn-touch{
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 !important;
+      font-size: 1.05rem;
+    }
+
+    .total-mobile { font-size: 1.15rem !important; }
+  }
+
+  /* Botones full en mobile, auto en desktop */
+  .btn-responsive{ width:100%; }
+  @media (min-width: 768px){
+    .btn-responsive{ width:auto; }
+  }
+</style>
+
 <div class="bg-light">
-    <div class="container my-5">
+  <div class="container-fluid px-2 px-md-5 my-3 my-md-5 mobile-wrap">
 
-        <!-- Información de la factura -->
-        <div class="card mb-4 shadow-sm border-0">
-            <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-3 text-center mb-3 mb-md-0">
-                        <img src="{% static 'img/Salud4.png' %}" alt="Logo"
-                            style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
-                    </div>
+    <!-- INFO FACTURA -->
+    <div class="card mb-4 shadow-sm border-0 invoice-card">
+      <div class="card-body">
 
-                    <div class="col-md-9">
-                        <h1 class="text-success fw-bold mb-2">Mundo animal</h1>
-                        <hr style="margin-top: 0.2rem; margin-bottom: 1rem; border-color: #ccc;">
-                        <p class="mb-1" style="font-size: 1.4rem; font-weight: bold;">
-                            <strong>Factura:</strong> <span class="text-dark">{{ numero_factura }}</span>
-                        </p>
-                        <p class="mb-1"><strong>Fecha:</strong> <span class="text-dark">{{ fecha }}</span></p>
-                        <p class="mb-0"><strong>Cliente:</strong> <span class="text-dark">{{ nombre_usuario }} {{ apellido_usuario }}</span></p>
-                    </div>
-                </div>
-            </div>
+        <!-- ✅ LOGO AL LADO DEL TEXTO (MOBILE + DESKTOP) -->
+        <div class="d-flex align-items-center gap-3 flex-wrap flex-sm-nowrap">
+
+          <div class="flex-shrink-0">
+            <img
+              src="{% static 'img/mercadochat5.png' %}"
+              alt="Logo"
+              class="invoice-logo"
+              style="width:120px;height:120px;border-radius:50%;object-fit:cover;"
+            >
+          </div>
+
+          <div class="flex-grow-1">
+            <h1 class="text-success fw-bold mb-2 invoice-title">MercadoChat</h1>
+            <hr class="invoice-hr" style="margin-top:0.2rem;margin-bottom:1rem;border-color:#ccc;">
+
+            <p class="mb-1 fw-bold invoice-number" style="font-size:1.4rem;">
+              <strong>Factura:</strong> <span class="text-dark">{{ numero_factura }}</span>
+            </p>
+
+            <p class="mb-1"><strong>Fecha:</strong> <span class="text-dark">{{ fecha }}</span></p>
+
+            <p class="mb-0">
+              <strong>Cliente:</strong>
+              <span class="text-dark">{{ nombre_usuario }} {{ apellido_usuario }}</span>
+            </p>
+          </div>
+
         </div>
-
-        {% if usuario_no_registrado %}
-        <div class="alert alert-warning text-center">
-            <strong>¡Advertencia!</strong> Debes registrarte para generar una factura.
-        </div>
-        {% endif %}
-
-        <!-- Tabla del carrito -->
-        <div class="table-responsive">
-            <table class="table table-striped table-hover text-center">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Producto</th>
-                        <th>Cantidad</th>
-                        <th>Precio</th>
-                        <th>Acciones</th>
-                        <th>Importe</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for key, value in carrito.items %}
-                    <tr>
-                        <td>{{ value.nombre }}</td>
-                        <td>{{ value.cantidad }}</td>
-                        <td>${{ value.precio }}</td>
-                        <td>
-                            <a href="{% url 'CarritoApp:sumar_producto' key %}" class="btn btn-success btn-sm me-1">+</a>
-                            <a href="{% url 'CarritoApp:Sub' key %}" class="btn btn-danger btn-sm">-</a>
-                        </td>
-                        <td>${{ value.importe }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Total y botones -->
-        <div class="text-end mb-4">
-            <h4 class="fw-bold" style="color: #5a1f18; font-weight: 900;">
-                Total: ${{ total_carrito }}
-            </h4>
-        </div>
-
-        <div class="d-flex flex-column flex-md-row justify-content-center gap-2">
-            <a href="{% url 'CarritoApp:limpiar_carrito' %}" class="btn btn-danger">
-                <i class="bi bi-trash"></i> Limpiar Carrito
-            </a>
-            <a href="{% url 'CarritoApp:tienda' %}" class="btn btn-secondary">
-                <i class="bi bi-arrow-left"></i> Volver a la Tienda
-            </a>
-            <button type="button" class="btn btn-success" onclick="verificarCarrito()">
-                <i class="bi bi-save"></i> Pagar
-            </button>
-        </div>
+      </div>
     </div>
 
-<!-- ✅ Modal Método de Pago (DINÁMICO + MP) -->
+    {% if usuario_no_registrado %}
+      <div class="alert alert-warning text-center">
+        <strong>¡Advertencia!</strong> Debes registrarte para generar una factura.
+      </div>
+    {% endif %}
+
+    <!-- CARRITO MOBILE (TARJETAS) -->
+    <div class="d-md-none">
+      {% for key, value in carrito.items %}
+        <div class="card mb-2 shadow-sm border-0 cart-card">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div class="flex-grow-1">
+                <div class="fw-bold">{{ value.nombre }}</div>
+                <div class="text-muted small">Precio: <strong>${{ value.precio }}</strong></div>
+                <div class="text-muted small">Cantidad: <strong>{{ value.cantidad }}</strong></div>
+              </div>
+
+              <div class="text-end">
+                <div class="fw-bold">${{ value.importe }}</div>
+                <div class="btn-group btn-group-sm mt-2" role="group">
+                  <a href="{% url 'CarritoApp:sumar_producto' key %}" class="btn btn-success btn-touch">+</a>
+                  <a href="{% url 'CarritoApp:Sub' key %}" class="btn btn-danger btn-touch">-</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="alert alert-info text-center mb-3">Tu carrito está vacío.</div>
+      {% endfor %}
+    </div>
+
+    <!-- CARRITO DESKTOP (TABLA) -->
+    <div class="d-none d-md-block">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover text-center align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio</th>
+              <th>Acciones</th>
+              <th>Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for key, value in carrito.items %}
+              <tr>
+                <td>{{ value.nombre }}</td>
+                <td>{{ value.cantidad }}</td>
+                <td>${{ value.precio }}</td>
+                <td>
+                  <a href="{% url 'CarritoApp:sumar_producto' key %}" class="btn btn-success btn-sm me-1">+</a>
+                  <a href="{% url 'CarritoApp:Sub' key %}" class="btn btn-danger btn-sm">-</a>
+                </td>
+                <td>${{ value.importe }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="py-4">Tu carrito está vacío.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="text-center text-md-end mb-4">
+      <h4 class="fw-bold total-mobile" style="color:#5a1f18;font-weight:900;">
+        Total: ${{ total_carrito }}
+      </h4>
+    </div>
+
+    <!-- BOTONES -->
+    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+      <a href="{% url 'CarritoApp:limpiar_carrito' %}" class="btn btn-danger btn-responsive">
+        <i class="bi bi-trash"></i> Limpiar Carrito
+      </a>
+
+      <a href="{% url 'CarritoApp:tienda' %}" class="btn btn-secondary btn-responsive">
+        <i class="bi bi-arrow-left"></i> Volver a la Tienda
+      </a>
+
+      <button type="button" class="btn btn-success btn-responsive" onclick="verificarCarrito()">
+        <i class="bi bi-save"></i> Pagar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ✅ Modal Método de Pago -->
 <div class="modal fade" id="metodoPagoModal" tabindex="-1" aria-labelledby="metodoPagoModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
     <div class="modal-content">
 
       <div class="modal-header">
@@ -108,55 +200,38 @@
             Rey del Pollo nunca le está solicitando información de cuentas o pagos por fuera de esta plataforma.
           </div>
 
-          <!-- ✅ OPCIÓN EFECTIVO (como en tu código que anda) -->
+          <!-- EFECTIVO -->
           <div class="col-12 border p-2 rounded d-flex justify-content-between align-items-center mb-2"
                style="line-height:1.2;font-size:.9rem;">
             <div>
-              <input
-                type="radio"
-                name="metodo_pago"
-                value="Efectivo"
-                data-nombre="Efectivo"
-                class="form-check-input me-2"
-                required
-              >
+              <input type="radio" name="metodo_pago" value="Efectivo" data-nombre="Efectivo"
+                     class="form-check-input me-2" required>
               <strong>✅ Efectivo</strong><br>
               <div class="text-muted">Pago en caja / mostrador</div>
             </div>
-            <img src="{% static 'img/efectivo.png' %}"
-                 alt="Efectivo"
+
+            <img src="{% static 'img/efectivo.png' %}" alt="Efectivo"
                  style="width:50px;height:50px;object-fit:contain;"
                  onerror="this.style.display='none'">
           </div>
 
-          <!-- ✅ MÉTODOS DINÁMICOS (alias / cbu / logo) -->
+          <!-- MÉTODOS DINÁMICOS -->
           {% if tipos_pago %}
             <div class="row g-2">
               {% for tipo in tipos_pago %}
                 <div class="col-12 border p-2 rounded d-flex justify-content-between align-items-center"
                      style="line-height:1.2;font-size:.9rem;">
                   <div>
-                    <input
-                      type="radio"
-                      name="metodo_pago"
-                      value="{{ tipo.id }}"
-                      data-nombre="{{ tipo.tipo_pago }}"
-                      class="form-check-input me-2"
-                      required
-                    >
+                    <input type="radio" name="metodo_pago" value="{{ tipo.id }}"
+                           data-nombre="{{ tipo.tipo_pago }}" class="form-check-input me-2" required>
                     <strong>{{ tipo.tipo_pago }}</strong><br>
 
-                    {% if tipo.alias %}
-                      <div>Alias: <strong>{{ tipo.alias }}</strong></div>
-                    {% endif %}
-                    {% if tipo.cbu %}
-                      <div>CBU: <strong>{{ tipo.cbu }}</strong></div>
-                    {% endif %}
+                    {% if tipo.alias %}<div>Alias: <strong>{{ tipo.alias }}</strong></div>{% endif %}
+                    {% if tipo.cbu %}<div>CBU: <strong>{{ tipo.cbu }}</strong></div>{% endif %}
                   </div>
 
                   {% if tipo.tipo_logo %}
-                    <img src="{{ tipo.tipo_logo.url }}"
-                         alt="Logo {{ tipo.tipo_pago }}"
+                    <img src="{{ tipo.tipo_logo.url }}" alt="Logo {{ tipo.tipo_pago }}"
                          style="width:50px;height:50px;object-fit:contain;"
                          onerror="this.style.display='none'">
                   {% endif %}
@@ -167,11 +242,10 @@
 
           <hr class="my-3">
 
-          <!-- ✅ Botón Mercado Pago -->
+          <!-- Mercado Pago -->
           <div class="text-center mt-3">
             <a href="{% url 'CarritoApp:mp_checkout' %}">
-              <img src="{% static 'img/mercadopago.webp' %}"
-                   alt="Pagar con Mercado Pago"
+              <img src="{% static 'img/mercadopago.webp' %}" alt="Pagar con Mercado Pago"
                    style="width:200px;height:auto;cursor:pointer;">
             </a>
           </div>
@@ -188,40 +262,36 @@
   </div>
 </div>
 
+<!-- ✅ Modal Ticket -->
+<div class="modal fade" id="creditoModal" tabindex="-1" aria-labelledby="creditoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+    <div class="modal-content shadow">
 
+      <div class="modal-header bg-light border-bottom">
+        <h5 class="modal-title text-dark" id="creditoModalLabel" style="color:#514c66;font-weight:bold;">
+          Mensaje al Vendedor
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
 
-
-
-
-    <!-- ✅ Modal Ticket -->
-    <div class="modal fade" id="creditoModal" tabindex="-1" aria-labelledby="creditoModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content shadow">
-                <div class="modal-header bg-light border-bottom">
-                    <h5 class="modal-title text-dark" id="creditoModalLabel" style="color: #514c66; font-weight: bold;">
-                        Mensaje al Vendedor
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <input type="text" class="form-control" id="numero_tiket" name="numero_tiket"
-                               placeholder="(opcional)">
-                    </div>
-
-                    <p class="mt-3 fw-bold text-success">
-                        Movimiento en: <span id="tipo_pago_resumen"></span>
-                    </p>
-
-                    <button type="button" class="btn btn-primary w-100" onclick="enviarFormularioConTicket()">
-                        Finalizar
-                    </button>
-                </div>
-            </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <input type="text" class="form-control" id="numero_tiket" name="numero_tiket" placeholder="(opcional)">
         </div>
-    </div>
 
-    
+        <p class="mt-3 fw-bold text-success">
+          Movimiento en: <span id="tipo_pago_resumen"></span>
+        </p>
+
+        <button type="button" class="btn btn-primary w-100" onclick="enviarFormularioConTicket()">
+          Finalizar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <script>
   function verificarCarrito() {
     const total = parseFloat("{{ total_carrito|default:'0'|safe }}");
@@ -231,35 +301,29 @@
       alert("No puedes generar una factura porque el carrito está vacío.");
       return;
     }
-
     new bootstrap.Modal(document.getElementById('metodoPagoModal')).show();
   }
 
   function procesarPago() {
     const metodoSeleccionado = document.querySelector('input[name="metodo_pago"]:checked');
-
     if (!metodoSeleccionado) {
       alert("Por favor selecciona un método de pago.");
       return;
     }
 
     const form = document.getElementById("formulario_pago");
-
-    // ✅ nombre para mostrar en el resumen
     const nombreLindo = metodoSeleccionado.dataset.nombre || metodoSeleccionado.value;
     document.getElementById("tipo_pago_resumen").textContent = nombreLindo;
 
-    // ✅ asegurar que el método de pago SIEMPRE se envía (por las dudas)
     const prevMetodo = form.querySelector('input[name="metodo_pago_hidden"]');
     if (prevMetodo) prevMetodo.remove();
 
     const metodoHidden = document.createElement("input");
     metodoHidden.type = "hidden";
-    metodoHidden.name = "metodo_pago_hidden"; // <- lo lees en backend si querés
-    metodoHidden.value = metodoSeleccionado.value; // puede ser "Efectivo" o "3"
+    metodoHidden.name = "metodo_pago_hidden";
+    metodoHidden.value = metodoSeleccionado.value;
     form.appendChild(metodoHidden);
 
-    // ✅ cerrar modal de método y abrir modal ticket
     const modalMetodoEl = document.getElementById('metodoPagoModal');
     const modalMetodo = bootstrap.Modal.getInstance(modalMetodoEl);
     if (modalMetodo) modalMetodo.hide();
@@ -271,11 +335,9 @@
     const ticket = document.getElementById("numero_tiket").value.trim();
     const form = document.getElementById("formulario_pago");
 
-    // ✅ si antes ya se había agregado un hidden, lo borramos
     const prevTicket = form.querySelector('input[name="numero_tiket"]');
     if (prevTicket) prevTicket.remove();
 
-    // ✅ SOLO si escribió algo, lo mandamos
     if (ticket) {
       const ticketInput = document.createElement("input");
       ticketInput.type = "hidden";
@@ -284,7 +346,6 @@
       form.appendChild(ticketInput);
     }
 
-    // ✅ Guardar efectivo / invitado (misma lógica que tu flujo actual)
     const usuario = "{{ request.user.username|escapejs }}";
     const esInvitado = (usuario === "invitado_whatsapp");
 
@@ -295,10 +356,4 @@
     form.submit();
   }
 </script>
-
-
-
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</div>
 {% endblock %}

@@ -21,7 +21,7 @@ def normalizar_whatsapp_ar(tel: str) -> str:
     return "549" + digits
 
 
-#---------------------------------------------
+#----------------Enviar_clave_por_whatsapp-----------------------------
 
 import requests
 from django.conf import settings

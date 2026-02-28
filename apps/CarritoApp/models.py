@@ -332,3 +332,22 @@ class ChatEstado(models.Model):
 
     def __str__(self):
         return f"{self.nombre_cliente or self.cleaned_sender_pn} - {self.paso}"
+
+
+
+#----------------- Galeria del Carrusel ---------------------#
+
+from django.db import models
+
+class CarruselItem(models.Model):
+    titulo = models.CharField(max_length=120)
+    descripcion = models.CharField(max_length=220, blank=True)
+    imagen = models.ImageField(upload_to="carrusel/")
+    orden = models.PositiveIntegerField(default=0)
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["orden", "id"]
+
+    def __str__(self):
+        return self.titulo

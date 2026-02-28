@@ -214,7 +214,6 @@ from django.db import transaction, IntegrityError
 from django.core.exceptions import FieldDoesNotExist
 from django.contrib.auth.decorators import login_required
 
-
 def _get_user_by_dni(User, dni: str):
     """
     Busca usuario por dni_usuario si existe, sino por dni.

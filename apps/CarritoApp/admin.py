@@ -210,3 +210,15 @@ class CompraAdmin(admin.ModelAdmin):
 
     ordering = ('-fecha_compra',)
     list_per_page = 25
+
+
+#----------------- Galeria del Carrusel ---------------------#
+from django.contrib import admin
+from .models import CarruselItem
+
+@admin.register(CarruselItem)
+class CarruselItemAdmin(admin.ModelAdmin):
+    list_display = ("id", "titulo", "orden", "activo")
+    list_editable = ("orden", "activo")
+    search_fields = ("titulo", "descripcion")
+    ordering = ("orden", "id")
