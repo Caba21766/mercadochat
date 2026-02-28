@@ -3,8 +3,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environment
-.env
+# Env files (todos)
+.env*
+!.env.example
+
+# Virtual environments
+.venv/
 venv/
 ENV/
 env/
@@ -12,8 +16,6 @@ env/
 # Django stuff
 *.log
 *.pot
-*.pyc
-*.pyo
 *.db
 *.sqlite3
 *.sqlite3-journal
@@ -28,20 +30,11 @@ staticfiles/
 .idea/
 *.swp
 
-# (Opcional) Si NO querés versionar migrations, descomenta estas dos
-# apps/**/migrations/*.py
-# !apps/**/migrations/__init__.py
-
 # --- SO / utilidades ---
 .DS_Store
 Thumbs.db
-*.swp
 *.bak
 *.tmp
-
-# --- Entorno / Python ---
-.venv/
-.python-version           # si usás pyenv
 
 # --- Tooling Python ---
 .pytest_cache/
@@ -52,14 +45,14 @@ Thumbs.db
 coverage.xml
 htmlcov/
 
-# --- Node / Frontend (si usás npm/yarn) ---
+# --- Node ---
 node_modules/
 dist/
 *.map
 
 # --- Django i18n ---
-*.mo                      # binarios de traducción (los .po sí se versionan)
+*.mo
 
-# --- Claves/Certs accidentales ---
+# --- Keys ---
 *.pem
 *.key
