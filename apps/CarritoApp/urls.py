@@ -136,19 +136,11 @@ urlpatterns = [
 
     path("caja/factura/<int:factura_id>/eliminar/", views.eliminar_factura_caja, name="eliminar_factura_caja"),
     path("caja/pago/<int:pago_id>/eliminar/", views.eliminar_pago_caja, name="eliminar_pago_caja"),
- 
     path("invitado/", views.entrar_como_invitado, name="entrar_como_invitado"),
-
     path("carrito/imprimir-invitado/", views.imprimir_factura_desde_carrito, name="imprimir_factura_invitado"),
-
     path("presupuesto-whatsapp/pdf/", views.presupuesto_whatsapp_pdf, name="presupuesto_whatsapp_pdf"),
-
-    
     path('', views.vista_productos, name='inicio'),
-
     path("nosotros/", historia, name="nosotros"),
-
-
 
 ]
 #---------------------------------------------------------------------------------------------

@@ -3,7 +3,6 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
-
 from .services_whatsapp import enviar_clave_por_whatsapp
 from django.views.generic import FormView, UpdateView, TemplateView
 from django.contrib.auth.views import LoginView, LogoutView
@@ -11,8 +10,10 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-
 from .forms import RegistrarseForm, EditarUsuarioForm, CustomLoginForm
+
+#----------------------------------------------------------
+from django.contrib.auth import login, authenticate
 
 User = get_user_model()
 
@@ -26,19 +27,22 @@ class AnonymousRequiredMixin:
             return redirect(self.redirect_url)
         return super().dispatch(request, *args, **kwargs)
 
-
-
+#------------- cambios--------------------------------------------
 #---------------------------------------------------------
 from urllib.parse import urlencode
 from django.views.generic import FormView
-from django.urls import reverse_lazy
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
+from django.contrib.auth import login, authenticate
+
+from .services_whatsapp import enviar_clave_por_whatsapp
+from .forms import RegistrarseForm
+
 
 class RegistrarseView(FormView):
     template_name = 'users/registrarse.html'
     form_class = RegistrarseForm
-    success_url = reverse_lazy('index')
+    success_url = reverse_lazy("index")  # ✅ HOME: /
 
     def get_initial(self):
         initial = super().get_initial()
@@ -50,9 +54,10 @@ class RegistrarseView(FormView):
     def form_valid(self, form):
         user = form.save()
 
-        # ✅ guardar dni para usar en redirect
+        # ✅ guardar dni para usar si lo querés guardar o mostrar
         self.dni_creado = (form.cleaned_data.get("dni_usuario") or "").strip()
 
+        # ✅ WhatsApp (si el form generó password)
         pwd = getattr(form, "generated_password", None)
         if pwd:
             tel = form.cleaned_data.get("tel1_usuario", "")
@@ -60,31 +65,55 @@ class RegistrarseView(FormView):
             ok = enviar_clave_por_whatsapp(tel, pwd, dni=self.dni_creado, nombre=nombre)
 
             if ok:
-                messages.success(self.request, "✅ Cuenta creada. Te enviamos la contraseña por WhatsApp.")
+                messages.success(self.request, "✅ Cuenta Creada. Enviamos la Contraseña por WhatsApp a tú Número.")
             else:
                 messages.warning(self.request, "✅ Cuenta creada, pero no pudimos enviar WhatsApp (revisar n8n / token).")
         else:
             messages.success(self.request, "✅ Cuenta creada exitosamente.")
 
+        # ✅ AUTO LOGIN (queda logueado)
+        logged = None
+        if pwd:
+            logged = authenticate(self.request, username=user.username, password=pwd)
+
+        if logged:
+            login(self.request, logged)
+        else:
+            # fallback por si no autenticó (según backend)
+            login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
+
         return super().form_valid(form)
 
     def get_success_url(self):
-        next_url = self.request.GET.get("next") or ""
-        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={self.request.get_host()}):
-            dni = getattr(self, "dni_creado", "")
-            if dni:
-                sep = "&" if "?" in next_url else "?"
-                return f"{next_url}{sep}{urlencode({'dni': dni})}"
-            return next_url
-        return str(self.success_url)
+        # ✅ SIEMPRE vuelve a HOME (ignora next)
+        return reverse("index")
+
+
 #----------------------------------------------------
+import re
+from django.contrib.auth.views import LoginView
+from django.urls import reverse_lazy
 
-
-
-# -------------------- LOGIN --------------------
 class IniciarSesionView(LoginView):
     template_name = 'users/iniciar_sesion.html'
     authentication_form = CustomLoginForm
+    redirect_authenticated_user = False
+
+    def get_initial(self):
+        initial = super().get_initial()
+        dni = (self.request.GET.get("dni") or "").strip()
+        if not dni:
+            wiz = self.request.session.get("turno_wizard", {})
+            dni = (wiz.get("dni") or "").strip()
+        if dni:
+            dni = re.sub(r"\D+", "", dni)
+            initial["username"] = dni
+        return initial
+
+    def get_success_url(self):
+        return reverse_lazy("index")   # ✅ siempre acá, nunca al paso2
+
+
 
 
 # -------------------- EDICIÓN (CBV) --------------------

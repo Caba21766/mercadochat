@@ -102,7 +102,13 @@ def paso1_dni(request):
             elif accion == "continuar":
                 wiz["dni"] = dni
                 _set_wizard(request, wiz)
-                return redirect("turnos:paso2_motivo")
+
+                login_url = reverse("apps.blog_auth:iniciar_sesion")
+                params = urlencode({
+                    "next": reverse("turnos:paso2_motivo"),
+                    "dni": dni,  # ✅ mandamos el DNI al login
+                })
+                return redirect(f"{login_url}?{params}")
 
     else:
         form = DniForm(initial={"dni": wiz.get("dni", "")})

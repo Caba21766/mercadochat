@@ -2489,9 +2489,9 @@ def guardar_factura(request):
 
         sdk = mercadopago.SDK(settings.MERCADOPAGO_ACCESS_TOKEN)
 
-        success_url = "https://146.190.66.18/CarritoApp/pago/exito/"
-        failure_url = "https://146.190.66.18/CarritoApp/pago/fallo/"
-        pending_url = "https://146.190.66.18/CarritoApp/pago/pendiente/"
+        success_url = request.build_absolute_uri('/pago/exito/')
+        failure_url = request.build_absolute_uri('/pago/fallo/')
+        pending_url = request.build_absolute_uri('/pago/pendiente/')
 
         preference_data = {
             "items": [
@@ -2952,14 +2952,15 @@ def mp_checkout(request):
         "external_reference": external_reference,
         "back_urls": {
             # asegurate de tener estas vistas/urls
-            "success": _back_url(request, "/CarritoApp/pago/exito/"),
-            "pending": _back_url(request, "/CarritoApp/pago/pendiente/"),
-            "failure": _back_url(request, "/CarritoApp/pago/fallo/"),
+             "success": _back_url(request, "/pago/exito/"),
+             "pending": _back_url(request, "/pago/pendiente/"),
+             "failure": _back_url(request, "/pago/fallo/"),
         },
         "auto_return": "approved",
         "notification_url": _notification_url(request),  # webhook
         "statement_descriptor": "TU TIENDA",
     }
+
 
     try:
         pref = sdk.preference().create(preference_data)

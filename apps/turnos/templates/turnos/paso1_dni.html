@@ -3,7 +3,7 @@
 <div class="card shadow-sm border-0 rounded-4">
   <div class="card-body p-4 p-md-5">
     <div class="d-flex align-items-center gap-3">
-      <span class="brand fs-3">TURNOS</span>
+      <span class="brand fs-3">Ingresar</span>
     </div>
     <form method="post" class="needs-validation" novalidate>
       {% csrf_token %}
@@ -24,7 +24,7 @@
             <div class="col-md-6">
               <div><strong>Domicilio:</strong> {{ cliente.domicilio_usuario|default:"-" }}</div>
               <div><strong>Celular:</strong> {{ cliente.tel1_usuario|default:"-" }}</div>
-              <div style="color:#dc3545;"><strong>Por favor controlar sus datos es importante...!!!</strong></div>
+              <div style="color:#107048;"><strong>Controlar sus datos es importante...!!!</strong></div>
             </div>
           </div>
         </div>
@@ -33,9 +33,9 @@
 
           <div class="d-flex justify-content-end mt-4">
            <a class="btn btn-outline-secondary btn-lg px-4"
-   href="{% url 'apps.blog_auth:editar_usuario_turnos' %}">
-  Modificar datos
-</a>
+            href="{% url 'apps.blog_auth:editar_usuario_turnos' %}">
+            Modificar datos
+          </a>
             <button class="btn btn-success btn-lg px-4" type="submit" name="accion" value="continuar">
               Continuar
             </button>
